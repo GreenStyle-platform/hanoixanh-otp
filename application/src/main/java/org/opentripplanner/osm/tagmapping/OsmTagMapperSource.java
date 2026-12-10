@@ -15,7 +15,9 @@ public enum OsmTagMapperSource {
   HOUSTON,
   PORTLAND,
   TWIN_CITIES,
-  CONSTANT_SPEED_FINLAND;
+  CONSTANT_SPEED_FINLAND,
+  // [Hanoi Phase 1] Đăng ký cấu hình OSM Tag Mapper riêng cho Hà Nội.
+  HANOI;
 
   public OsmTagMapper getInstance() {
     return switch (this) {
@@ -30,6 +32,8 @@ public enum OsmTagMapperSource {
       case PORTLAND -> new PortlandMapper();
       case TWIN_CITIES -> new TwinCitiesMapper();
       case CONSTANT_SPEED_FINLAND -> new ConstantSpeedMapper();
+      // [Hanoi Phase 1] Khởi tạo HanoiMapper khi build-config.json chọn osmTagMapping = "HANOI".
+      case HANOI -> new HanoiMapper();
     };
   }
 }

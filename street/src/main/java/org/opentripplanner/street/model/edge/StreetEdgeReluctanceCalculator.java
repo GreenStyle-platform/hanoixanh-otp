@@ -7,6 +7,12 @@ import org.opentripplanner.street.search.request.WalkRequest;
 
 class StreetEdgeReluctanceCalculator {
 
+  /**
+   * [Hanoi Phase 1] Trần hệ số ngại leo cầu thang áp dụng riêng cho cầu thang cầu vượt bộ hành
+   * và nhà ga (giới hạn từ mặc định 1.65 xuống tối đa 1.1 để A* ưu tiên lối sang đường an toàn).
+   */
+  private static final double FOOTBRIDGE_STAIRS_MAX_RELUCTANCE = 1.1;
+
   /** Utility class, private constructor to prevent instantiation */
   private StreetEdgeReluctanceCalculator() {}
 
@@ -20,10 +26,25 @@ class StreetEdgeReluctanceCalculator {
     boolean walkingBike,
     boolean edgeIsStairs
   ) {
+    return computeReluctance(pref, traverseMode, walkingBike, edgeIsStairs, false);
+  }
+
+  /**
+   * [Hanoi Phase 1] Phiên bản mở rộng nhận thêm {@code transitOrFootbridgeStairs} để phân tách
+   * cầu thang hạ tầng sang đường/ga khỏi cầu thang dân sinh thông thường (giữ nguyên tương thích
+   * ngược với hàm 4 tham số ở trên).
+   */
+  static double computeReluctance(
+    StreetSearchRequest pref,
+    TraverseMode traverseMode,
+    boolean walkingBike,
+    boolean edgeIsStairs,
+    boolean transitOrFootbridgeStairs
+  ) {
     return switch (traverseMode) {
       case WALK -> walkingBike
         ? computeBikeWalkingReluctance(pref.bike().walking(), edgeIsStairs)
-        : computeWalkReluctance(pref.walk(), edgeIsStairs);
+        : computeWalkReluctance(pref.walk(), edgeIsStairs, transitOrFootbridgeStairs);
       case BICYCLE -> pref.bike().reluctance();
       case CAR -> pref.car().reluctance();
       case SCOOTER -> pref.scooter().reluctance();
@@ -33,8 +54,22 @@ class StreetEdgeReluctanceCalculator {
     };
   }
 
-  private static double computeWalkReluctance(WalkRequest req, boolean edgeIsStairs) {
-    return req.reluctance() * (edgeIsStairs ? req.stairsReluctance() : 1);
+  /**
+   * [Hanoi Phase 1] Chỉ hạ {@code stairsReluctance} xuống tối đa {@code 1.1} khi người dùng
+   * đi bộ qua cầu vượt / nhà ga; mọi cầu thang khác vẫn giữ nguyên hệ số phạt của request.
+   */
+  private static double computeWalkReluctance(
+    WalkRequest req,
+    boolean edgeIsStairs,
+    boolean transitOrFootbridgeStairs
+  ) {
+    if (!edgeIsStairs) {
+      return req.reluctance();
+    }
+    double stairsReluctance = transitOrFootbridgeStairs
+      ? Math.min(req.stairsReluctance(), FOOTBRIDGE_STAIRS_MAX_RELUCTANCE)
+      : req.stairsReluctance();
+    return req.reluctance() * stairsReluctance;
   }
 
   private static double computeBikeWalkingReluctance(

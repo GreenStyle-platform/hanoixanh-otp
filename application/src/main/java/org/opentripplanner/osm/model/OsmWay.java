@@ -71,6 +71,28 @@ public class OsmWay extends OsmEntity {
   }
 
   /**
+   * [Hanoi Phase 1] Kiểm tra đoạn đường bậc thang ({@code highway=steps}, không phải thang cuốn)
+   * có thuộc cầu vượt bộ hành, hầm đi bộ, nhà ga Metro hoặc nhà chờ công cộng hay không.
+   * Thông tin này được lưu vào bit 11 của {@code StreetEdge.flags} lúc build graph để giảm
+   * hệ số phạt leo cầu thang có điều kiện mà không tốn thêm bộ nhớ RAM.
+   */
+  public boolean isTransitOrFootbridgeStairs() {
+    if (!isStairs()) {
+      return false;
+    }
+    return (
+      isTagTrue("bridge") ||
+      isTag("bridge", "viaduct") ||
+      isTagTrue("tunnel") ||
+      isTagTrue("indoor") ||
+      isTag("railway", "station") ||
+      isTag("public_transport", "station") ||
+      isTag("public_transport", "platform") ||
+      (hasTag("layer") && !isTag("layer", "0"))
+    );
+  }
+
+  /**
    * Checks the wheelchair-accessibility of this way. Stairs and escalators are by default
    * inaccessible but can be made accessible if they explicitly set wheelchair=true.
    */

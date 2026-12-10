@@ -45,6 +45,13 @@ public class StreetEdge
 
   private static final double SAFEST_STREETS_SAFETY_FACTOR = 0.1;
 
+  /**
+   * [Hanoi Phase 1] Trần hệ số chia tốc độ đi bộ cho cầu thang thuộc cầu vượt bộ hành,
+   * hầm đi bộ hoặc nhà ga (giảm từ mặc định 3.0 xuống tối đa 1.8 để không đẩy người dùng
+   * đi cắt ngang đại lộ).
+   */
+  private static final double FOOTBRIDGE_STAIRS_MAX_TIME_FACTOR = 1.8;
+
   /** If you have more than 16 flags, increase flags to short or int */
   static final int BACK_FLAG_INDEX = 0;
   static final int ROUNDABOUT_FLAG_INDEX = 1;
@@ -60,6 +67,11 @@ public class StreetEdge
   static final int WALK_NOTHRUTRAFFIC = 8;
   static final int CLASS_LINK = 9;
   static final int CROSSING_FLAG_INDEX = 10;
+  /**
+   * [Hanoi Phase 1] Cấp phát bit 11 còn trống trong {@code short flags} (0 byte RAM tăng thêm)
+   * để đánh dấu cầu thang của cầu vượt bộ hành, hầm đi bộ hoặc ga Metro/BRT.
+   */
+  static final int TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX = 11;
 
   private StreetEdgeCostExtension costExtension;
 
@@ -215,7 +227,15 @@ public class StreetEdge
       case FLEX -> throw new IllegalArgumentException("getSpeed(): Invalid mode " + traverseMode);
     };
 
-    return isStairs() ? speed / preferences.walk().stairsTimeFactor() : speed;
+    // [Hanoi Phase 1] Giảm có điều kiện hệ số chia tốc độ trên cầu thang cầu vượt/nhà ga;
+    // bậc thang dân sinh thông thường vẫn giữ nguyên stairsTimeFactor của request.
+    if (isStairs()) {
+      double stairsTimeFactor = isTransitOrFootbridgeStairs()
+        ? Math.min(preferences.walk().stairsTimeFactor(), FOOTBRIDGE_STAIRS_MAX_TIME_FACTOR)
+        : preferences.walk().stairsTimeFactor();
+      return speed / stairsTimeFactor;
+    }
+    return speed;
   }
 
   /**
@@ -495,6 +515,14 @@ public class StreetEdge
    */
   public boolean isStairs() {
     return BitSetUtils.get(flags, STAIRS_FLAG_INDEX);
+  }
+
+  /**
+   * [Hanoi Phase 1] Kiểm tra cạnh có phải bậc thang thuộc cầu vượt bộ hành, hầm đi bộ hoặc
+   * nhà ga Metro/BRT hay không (được nạp từ OsmModule qua bit 11 của {@code flags}).
+   */
+  public boolean isTransitOrFootbridgeStairs() {
+    return BitSetUtils.get(flags, TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX);
   }
 
   /**
@@ -910,13 +938,15 @@ public class StreetEdge
     double speed
   ) {
     var time = getDistanceMeters() / speed;
+    // [Hanoi Phase 1] Truyền thêm cờ cầu thang cầu vượt/nhà ga xuống bộ tính hệ số ngại đi bộ.
     var weight =
       time *
       StreetEdgeReluctanceCalculator.computeReluctance(
         request,
         traverseMode,
         walkingBike,
-        isStairs()
+        isStairs(),
+        isTransitOrFootbridgeStairs()
       );
     return new TraversalCosts(time, weight);
   }
@@ -961,7 +991,14 @@ public class StreetEdge
       }
       default -> weight = getDistanceMeters() / speed;
     }
-    var reluctance = StreetEdgeReluctanceCalculator.computeReluctance(req, mode, false, isStairs());
+    // [Hanoi Phase 1] Truyền thêm isTransitOrFootbridgeStairs() để giữ chữ ký thống nhất.
+    var reluctance = StreetEdgeReluctanceCalculator.computeReluctance(
+      req,
+      mode,
+      false,
+      isStairs(),
+      isTransitOrFootbridgeStairs()
+    );
     weight *= reluctance;
     return new TraversalCosts(time, weight);
   }
@@ -1053,11 +1090,14 @@ public class StreetEdge
         weight /= speed;
       }
 
+      // [Hanoi Phase 1] Truyền cờ cầu thang cầu vượt/nhà ga khi tính trọng số đi bộ thường
+      // (không thay đổi nhánh xe lăn computeWheelchairReluctance phía trên).
       weight *= StreetEdgeReluctanceCalculator.computeReluctance(
         request,
         traverseMode,
         walkingBike,
-        isStairs()
+        isStairs(),
+        isTransitOrFootbridgeStairs()
       );
     }
 

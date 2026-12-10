@@ -187,7 +187,9 @@ public class SimpleIntersectionTraversalCalculator
     }
   }
 
-  private double computeWalkingTraversalDuration(
+  // [Hanoi Phase 1] Đổi từ private sang protected để HanoiIntersectionTraversalCalculator
+  // kế thừa và override riêng logic tính chi phí đi bộ qua nút giao.
+  protected double computeWalkingTraversalDuration(
     IntersectionVertex v,
     StreetEdge from,
     StreetEdge to,
@@ -207,11 +209,14 @@ public class SimpleIntersectionTraversalCalculator
     return turnAngle >= MIN_ABSOLUTE_ANGLE_FOR_LEFT_OR_RIGHT_TURN;
   }
 
+  // [Hanoi Phase 1] So sánh chính xác runtime class (getClass() != o.getClass()) thay vì
+  // instanceof để đảm bảo tính đối xứng equals() giữa Simple và lớp con Hanoi.
   @Override
   public boolean equals(Object o) {
-    if (!(o instanceof SimpleIntersectionTraversalCalculator that)) {
+    if (o == null || getClass() != o.getClass()) {
       return false;
     }
+    SimpleIntersectionTraversalCalculator that = (SimpleIntersectionTraversalCalculator) o;
     return (
       Double.compare(acrossTrafficBicycleTurnMultiplier, that.acrossTrafficBicycleTurnMultiplier) ==
         0 &&

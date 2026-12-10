@@ -39,6 +39,8 @@ public interface IntersectionTraversalCalculator {
     return switch (intersectionTraversalModel) {
       case SIMPLE -> new SimpleIntersectionTraversalCalculator(drivingDirection);
       case CONSTANT -> new ConstantIntersectionTraversalCalculator();
+      // [Hanoi Phase 1] Khởi tạo bộ tính nút giao tùy biến cho Hà Nội khi config chọn HANOI.
+      case HANOI -> new HanoiIntersectionTraversalCalculator(drivingDirection);
     };
   }
 }

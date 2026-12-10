@@ -737,6 +737,8 @@ public class OsmModule implements GraphBuilderModule {
       .withCrossing(way.isCrossing())
       .withSlopeOverride(way.getOsmProvider().getWayPropertySet().getSlopeOverride(way))
       .withStairs(way.isStairs())
+      // [Hanoi Phase 1] Truyền cờ nhận diện cầu thang cầu vượt / hầm đi bộ / nhà ga vào StreetEdge.
+      .withTransitOrFootbridgeStairs(way.isTransitOrFootbridgeStairs())
       .withWheelchairAccessible(way.isWheelchairAccessible())
       .withBogusName(way.hasNoName());
 

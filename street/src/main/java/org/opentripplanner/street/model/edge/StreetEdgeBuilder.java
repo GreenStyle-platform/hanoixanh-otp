@@ -9,6 +9,7 @@ import static org.opentripplanner.street.model.edge.StreetEdge.NAME_IS_DERIVED_F
 import static org.opentripplanner.street.model.edge.StreetEdge.ROUNDABOUT_FLAG_INDEX;
 import static org.opentripplanner.street.model.edge.StreetEdge.SLOPEOVERRIDE_FLAG_INDEX;
 import static org.opentripplanner.street.model.edge.StreetEdge.STAIRS_FLAG_INDEX;
+import static org.opentripplanner.street.model.edge.StreetEdge.TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX;
 import static org.opentripplanner.street.model.edge.StreetEdge.WALK_NOTHRUTRAFFIC;
 import static org.opentripplanner.street.model.edge.StreetEdge.WHEELCHAIR_ACCESSIBLE_FLAG_INDEX;
 
@@ -185,6 +186,19 @@ public class StreetEdgeBuilder<B extends StreetEdgeBuilder<B>> {
     return instance();
   }
 
+  /**
+   * [Hanoi Phase 1] Gắn cờ bit 11 đánh dấu bậc thang thuộc cầu vượt bộ hành, hầm đi bộ
+   * hoặc nhà ga công cộng (được bảo toàn tự động khi tách cạnh qua {@code withFlags}).
+   */
+  public B withTransitOrFootbridgeStairs(boolean transitOrFootbridgeStairs) {
+    flags = BitSetUtils.set(
+      flags,
+      TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX,
+      transitOrFootbridgeStairs
+    );
+    return instance();
+  }
+
   public B withWheelchairAccessible(boolean wheelchairAccessible) {
     flags = BitSetUtils.set(flags, WHEELCHAIR_ACCESSIBLE_FLAG_INDEX, wheelchairAccessible);
     return instance();
@@ -238,6 +252,14 @@ public class StreetEdgeBuilder<B extends StreetEdgeBuilder<B>> {
 
   public boolean stairs() {
     return BitSetUtils.get(flags, STAIRS_FLAG_INDEX);
+  }
+
+  /**
+   * [Hanoi Phase 1] Trả về {@code true} nếu builder đang đánh dấu cạnh là cầu thang
+   * cầu vượt bộ hành / hầm đi bộ / nhà ga.
+   */
+  public boolean transitOrFootbridgeStairs() {
+    return BitSetUtils.get(flags, TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX);
   }
 
   public B withFlags(short flags) {
