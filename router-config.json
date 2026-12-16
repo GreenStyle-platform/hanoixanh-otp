@@ -1,5 +1,6 @@
 {
   "routingDefaults" : {
+    "streetRoutingTimeout": "60s",
     "bicycle" : {
       "speed" : 5,
       "reluctance" : 2.0,
@@ -21,16 +22,14 @@
   "updaters" : [
     {
       "type" : "mqtt-gtfs-rt-updater",
-      "url" : "tcp://user1:123@localhost:1883",
+      "url" : "tcp://user1:123@103.20.97.202:1883",
       "topic" : "hapigo/gtfs-rt/bus/trip-updates",
       "feedId" : "1",
-      "qos" : 1,
-      "user": "user1",
-      "password": "123"
+      "qos" : 1
     },
     {
       "type" : "mqtt-gtfs-rt-updater",
-      "url" : "tcp://user1:123@localhost:1883",
+      "url" : "tcp://user1:123@103.20.97.202:1883",
       "topic" : "hapigo/gtfs-rt/metro/trip-updates",
       "feedId" : "2",
       "qos" : 1
@@ -38,7 +37,7 @@
     {
       "type" : "vehicle-rental",
       "sourceType" : "gbfs",
-      "url" : "https://api.hapigo.io.vn/api/v1/gbfs/gbfs.json",
+      "url" : "http://103.20.97.202:8082/api/v1/gbfs/gbfs.json",
       "network" : "hanoi-bike-share",
       "frequency" : "1m",
       "startupRetryPeriod" : "5m",
