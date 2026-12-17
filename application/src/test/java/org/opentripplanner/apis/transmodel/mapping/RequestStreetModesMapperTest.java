@@ -2,6 +2,7 @@ package org.opentripplanner.apis.transmodel.mapping;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.routing.api.request.RequestModes;
@@ -77,5 +78,25 @@ class RequestStreetModesMapperTest {
     RequestModes mappedModes = RequestStreetModesMapper.mapRequestStreetModes(inputModes);
 
     assertEquals(wantModes, mappedModes);
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra map single accessMode = MOTORBIKE_TO_PARK và multi-mode accessModes.
+   */
+  @Test
+  void testMapMotorbikeParkAndMultiAccessModes() {
+    Map<String, Object> singleInput = Map.of("accessMode", StreetMode.MOTORBIKE_TO_PARK);
+    RequestModes singleMapped = RequestStreetModesMapper.mapRequestStreetModes(singleInput);
+    assertEquals(StreetMode.MOTORBIKE_TO_PARK, singleMapped.accessMode);
+    assertEquals(StreetMode.WALK, singleMapped.transferMode);
+
+    Map<String, Object> multiInput = Map.of(
+      "accessModes",
+      List.of(StreetMode.WALK, StreetMode.MOTORBIKE_TO_PARK, StreetMode.WALK)
+    );
+    List<StreetMode> multiModes = RequestStreetModesMapper.mapAccessModes(multiInput);
+    assertEquals(List.of(StreetMode.WALK, StreetMode.MOTORBIKE_TO_PARK), multiModes);
+    RequestModes multiFallback = RequestStreetModesMapper.mapRequestStreetModes(multiInput);
+    assertEquals(StreetMode.WALK, multiFallback.accessMode);
   }
 }

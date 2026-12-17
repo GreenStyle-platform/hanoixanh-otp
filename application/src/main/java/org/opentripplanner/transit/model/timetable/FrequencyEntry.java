@@ -51,6 +51,14 @@ public class FrequencyEntry implements Serializable {
     return endTime;
   }
 
+  /**
+   * [Hanoi Phase 3] Trả về giãn cách chạy xe (giây) của khối tần suất để tính mật độ chuyến
+   * giờ cao điểm trong {@code StopHierarchyIndex}.
+   */
+  public int headwaySeconds() {
+    return headway_s;
+  }
+
   /// Compute the needed slack to make the boarding safe. For true frequency-based trips (not exact
   /// times), we must add the whole headway, since you might miss the previous trip by 1 second. In
   /// areas where most services operate like this, this becomes a bit defensive, and using the

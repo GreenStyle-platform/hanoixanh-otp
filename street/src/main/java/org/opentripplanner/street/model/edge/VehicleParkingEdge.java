@@ -83,7 +83,17 @@ public class VehicleParkingEdge extends Edge {
 
     StreetMode streetMode = s0.getRequest().mode();
 
-    if (streetMode.includesBiking()) {
+    if (streetMode.includesMotorbike()) {
+      // [Hanoi Phase 3] Chiều ngược (arriveBy) lấy xe máy từ MotorbikeRequest.parking(),
+      // tách sạch chi phí vật lý khỏi tiền tệ VND và chuyển trạng thái sang TraverseMode.MOTORBIKE.
+      var motorbike = s0.getRequest().motorbike();
+      return traverseUnPark(
+        s0,
+        motorbike.parking().cost(),
+        motorbike.parking().time(),
+        TraverseMode.MOTORBIKE
+      );
+    } else if (streetMode.includesBiking()) {
       var bike = s0.getRequest().bike();
       return traverseUnPark(s0, bike.parking().cost(), bike.parking().time(), TraverseMode.BICYCLE);
     } else if (streetMode.includesDriving()) {
@@ -110,7 +120,7 @@ public class VehicleParkingEdge extends Edge {
     s0e.incrementTimeInMilliseconds(parkingTime.toMillis());
     s0e.setVehicleParked(false, mode);
 
-    var parkingPreferences = s0.getRequest().parking(s0.currentMode());
+    var parkingPreferences = s0.getRequest().parking(mode);
     addUnpreferredTagCost(parkingPreferences, s0e);
 
     return s0e.makeStateArray();
@@ -124,7 +134,12 @@ public class VehicleParkingEdge extends Edge {
       return State.empty();
     }
 
-    if (streetMode.includesBiking()) {
+    if (streetMode.includesMotorbike()) {
+      // [Hanoi Phase 3] Gửi xe máy cá nhân dùng tham số thời gian/bất tiện vật lý riêng
+      // từ MotorbikeRequest.parking() (chi phí VND do tầng VoT xử lý riêng).
+      var motorbike = preferences.motorbike();
+      return traversePark(s0, motorbike.parking().cost(), motorbike.parking().time());
+    } else if (streetMode.includesBiking()) {
       // Parking a rented bike is not allowed
       if (s0.isRentingVehicle()) {
         return State.empty();

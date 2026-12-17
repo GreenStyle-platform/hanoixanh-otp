@@ -60,7 +60,14 @@ public class ModePreferencesMapper {
           throw new InvalidInputException("Access modes must not be empty.");
         }
         var streetModes = access.stream().map(AccessModeMapper::map).toList();
-        journey.withAccess(new StreetRequest(getStreetModeForRouting(streetModes)));
+        var primaryMode = getStreetModeForRouting(streetModes);
+        // [Hanoi Phase 3] Giữ nguyên tập modes khi có >= 2 mode chứa MOTORBIKE_TO_PARK (vd: WALK + MOTORBIKE_PARKING)
+        // để RAPTOR chạy hợp nhất đa phương thức thay vì gộp về 1 mode đơn lẻ.
+        if (streetModes.size() > 1 && streetModes.contains(StreetMode.MOTORBIKE_TO_PARK)) {
+          journey.withAccess(StreetRequest.ofModes(streetModes));
+        } else {
+          journey.withAccess(new StreetRequest(primaryMode));
+        }
       }
 
       var egress = transit.getGraphQLEgress();

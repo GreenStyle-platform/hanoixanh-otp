@@ -19,6 +19,7 @@ import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.model.GenericLocation;
 import org.opentripplanner.place.NearbyStopFinder;
 import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.routing.algorithm.raptoradapter.router.street.hanoi.HanoiStopFilterStrategy;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.linking.LinkingContextFactory;
 import org.opentripplanner.routing.linking.LinkingContextRequest;
@@ -41,6 +42,9 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
   private final Collection<ExtensionRequestContext> extensionRequestContexts;
   private final Set<Vertex> ignoreVertices;
 
+  @Nullable
+  private final HanoiStopFilterStrategy stopFilterStrategy;
+
   /**
    * Construct a NearbyStopFinder for the given graph and search radius.
    *
@@ -49,13 +53,15 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
   private StreetNearbyStopFinder(
     @Nullable LinkingContextFactory linkingContextFactory,
     Collection<ExtensionRequestContext> extensionRequestContexts,
-    Set<Vertex> ignoreVertices
+    Set<Vertex> ignoreVertices,
+    @Nullable HanoiStopFilterStrategy stopFilterStrategy
   ) {
     // This is temporarily nullable as we don't need it when we don't link coordinates, but soon
     // setting this everywhere will be easier once construction is moved to dagger
     this.linkingContextFactory = linkingContextFactory;
     this.extensionRequestContexts = requireNonNull(extensionRequestContexts);
     this.ignoreVertices = requireNonNull(ignoreVertices);
+    this.stopFilterStrategy = stopFilterStrategy;
   }
 
   public static Builder of(LinkingContextFactory linkingContextFactory) {
@@ -169,7 +175,12 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
     }
     stopsFound = new ArrayList<>(stopsFound);
 
-    var visitor = new NearbyStopFinderVisitor(originVertices, ignoreVertices, reverseDirection);
+    var visitor = new NearbyStopFinderVisitor(
+      originVertices,
+      ignoreVertices,
+      reverseDirection,
+      stopFilterStrategy
+    );
 
     var streetSearch = StreetSearchBuilder.of()
       .withPreStartHook(OTPRequestTimeoutException::checkForTimeout)
@@ -230,7 +241,12 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
   private boolean hasReachedStop(State state) {
     var vertex = state.getVertex();
     return (
-      vertex instanceof TransitStopVertex && state.isFinal() && !ignoreVertices.contains(vertex)
+      vertex instanceof TransitStopVertex tsv &&
+      state.isFinal() &&
+      !ignoreVertices.contains(vertex) &&
+      // [Hanoi Phase 3] Không đếm các trạm bị cắt tỉa (như cột buýt TIER_3 với xe 2 bánh)
+      // vào bộ đếm dừng MaxCountTerminationStrategy.
+      (stopFilterStrategy == null || stopFilterStrategy.countsTowardTermination(tsv, state))
     );
   }
 
@@ -239,6 +255,9 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
     private final LinkingContextFactory linkingContextFactory;
     private Collection<ExtensionRequestContext> extensionRequestContexts = List.of();
     private Set<Vertex> ignoreVertices = Set.of();
+
+    @Nullable
+    private HanoiStopFilterStrategy stopFilterStrategy;
 
     public Builder(LinkingContextFactory linkingContextFactory) {
       this.linkingContextFactory = linkingContextFactory;
@@ -265,11 +284,20 @@ public class StreetNearbyStopFinder implements NearbyStopFinder {
       return this;
     }
 
+    /**
+     * [Hanoi Phase 3] Gắn chiến lược cắt tỉa trạm theo phân cấp Hub ({@code StopHierarchyIndex}).
+     */
+    public Builder withStopFilterStrategy(@Nullable HanoiStopFilterStrategy stopFilterStrategy) {
+      this.stopFilterStrategy = stopFilterStrategy;
+      return this;
+    }
+
     public StreetNearbyStopFinder build() {
       return new StreetNearbyStopFinder(
         linkingContextFactory,
         extensionRequestContexts,
-        ignoreVertices
+        ignoreVertices,
+        stopFilterStrategy
       );
     }
   }

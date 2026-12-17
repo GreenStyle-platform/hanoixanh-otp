@@ -121,4 +121,19 @@ class StreetModeMapperTest {
       StreetModeMapper.getStreetModeForRouting(List.of(StreetMode.WALK, StreetMode.CARPOOL))
     );
   }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra StreetModeMapper chấp nhận MOTORBIKE_TO_PARK đơn lẻ hoặc đi kèm WALK.
+   */
+  @Test
+  void testGetStreetModeForRoutingWithMotorbikeParking() {
+    assertEquals(
+      StreetMode.MOTORBIKE_TO_PARK,
+      StreetModeMapper.getStreetModeForRouting(List.of(StreetMode.MOTORBIKE_TO_PARK))
+    );
+    assertEquals(
+      StreetMode.MOTORBIKE_TO_PARK,
+      StreetModeMapper.getStreetModeForRouting(List.of(StreetMode.WALK, StreetMode.MOTORBIKE_TO_PARK))
+    );
+  }
 }

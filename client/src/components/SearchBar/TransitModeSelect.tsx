@@ -31,14 +31,19 @@ export function TransitModeSelect({
         delete updatedModes.transportModes;
 
         // Check if modes object has any other properties
-        const hasOtherModes = updatedModes.directMode || updatedModes.accessMode || updatedModes.egressMode;
+        const hasOtherModes =
+          updatedModes.directMode ||
+          updatedModes.accessMode ||
+          (updatedModes.accessModes && updatedModes.accessModes.length > 0) ||
+          updatedModes.egressMode;
 
         setTripQueryVariables({
           ...tripQueryVariables,
           modes: hasOtherModes ? updatedModes : undefined,
         });
       } else {
-        const accessMode = tripQueryVariables.modes?.accessMode || StreetMode.Foot;
+        const hasAccessModes = tripQueryVariables.modes?.accessModes && tripQueryVariables.modes.accessModes.length > 0;
+        const accessMode = hasAccessModes ? undefined : tripQueryVariables.modes?.accessMode || StreetMode.Foot;
         const egressMode = tripQueryVariables.modes?.egressMode || StreetMode.Foot;
         setTripQueryVariables({
           ...tripQueryVariables,

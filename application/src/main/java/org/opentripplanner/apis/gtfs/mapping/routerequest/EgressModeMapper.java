@@ -36,6 +36,7 @@ public class EgressModeMapper {
         CARPOOL,
         CAR_TO_PARK,
         BIKE_TO_PARK,
+        MOTORBIKE_TO_PARK,
         NOT_SET -> GraphQLTypes.GraphQLPlanEgressMode.WALK;
     };
   }

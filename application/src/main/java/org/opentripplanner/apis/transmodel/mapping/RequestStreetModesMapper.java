@@ -1,5 +1,7 @@
 package org.opentripplanner.apis.transmodel.mapping;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -13,6 +15,8 @@ class RequestStreetModesMapper {
   private static final Predicate<StreetMode> IS_BIKE_OR_CAR = m ->
     m == StreetMode.BIKE || m == StreetMode.CAR;
   private static final String ACCESS_MODE_KEY = "accessMode";
+  // [Hanoi Phase 3] Khóa đầu vào cho chế độ hợp nhất nhiều phương thức chặng đầu
+  private static final String ACCESS_MODES_KEY = "accessModes";
   private static final String EGRESS_MODE_KEY = "egressMode";
   private static final String DIRECT_MODE_KEY = "directMode";
 
@@ -24,7 +28,11 @@ class RequestStreetModesMapper {
   static RequestModes mapRequestStreetModes(Map<String, ?> modesInput) {
     RequestModesBuilder mBuilder = RequestModes.of();
 
-    final StreetMode accessMode = (StreetMode) modesInput.get(ACCESS_MODE_KEY);
+    // [Hanoi Phase 3] Nếu client gửi accessModes (multi-mode), lấy phần tử đầu làm accessMode fallback
+    List<StreetMode> multiAccess = mapAccessModes(modesInput);
+    final StreetMode accessMode = multiAccess.isEmpty()
+      ? (StreetMode) modesInput.get(ACCESS_MODE_KEY)
+      : multiAccess.getFirst();
     ensureValueAndSet(accessMode, mBuilder::withAccessMode);
     ensureValueAndSet((StreetMode) modesInput.get(EGRESS_MODE_KEY), mBuilder::withEgressMode);
     ensureValueAndSet((StreetMode) modesInput.get(DIRECT_MODE_KEY), mBuilder::withDirectMode);
@@ -34,6 +42,27 @@ class RequestStreetModesMapper {
     Optional.ofNullable(accessMode).filter(IS_BIKE_OR_CAR).ifPresent(mBuilder::withTransferMode);
 
     return mBuilder.build();
+  }
+
+  /**
+   * [Hanoi Phase 3] Trích xuất danh sách {@code accessModes} từ GraphQL {@code Modes} input
+   * (lọc bỏ giá trị null / không hợp lệ cho access và giữ nguyên thứ tự không trùng lặp).
+   */
+  static List<StreetMode> mapAccessModes(Map<String, ?> modesInput) {
+    if (modesInput == null) {
+      return List.of();
+    }
+    Object raw = modesInput.get(ACCESS_MODES_KEY);
+    if (!(raw instanceof List<?> list) || list.isEmpty()) {
+      return List.of();
+    }
+    var distinct = new LinkedHashSet<StreetMode>();
+    for (Object item : list) {
+      if (item instanceof StreetMode mode && mode.accessAllowed()) {
+        distinct.add(mode);
+      }
+    }
+    return List.copyOf(distinct);
   }
 
   /**

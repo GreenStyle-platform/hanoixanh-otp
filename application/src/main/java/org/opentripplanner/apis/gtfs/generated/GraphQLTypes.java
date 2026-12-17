@@ -1990,6 +1990,7 @@ public class GraphQLTypes {
     GONDOLA,
     LEG_SWITCH,
     MONORAIL,
+    MOTORBIKE,
     RAIL,
     SCOOTER,
     SUBWAY,
@@ -2263,6 +2264,7 @@ public class GraphQLTypes {
     CAR_PARKING,
     CAR_RENTAL,
     FLEX,
+    MOTORBIKE_PARKING,
     SCOOTER_RENTAL,
     WALK,
   }
@@ -2334,6 +2336,7 @@ public class GraphQLTypes {
     CAR_PARKING,
     CAR_RENTAL,
     FLEX,
+    MOTORBIKE_PARKING,
     SCOOTER_RENTAL,
     WALK,
   }

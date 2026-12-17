@@ -31,6 +31,7 @@ public class TransferModeMapper {
         BIKE_TO_PARK,
         FLEXIBLE,
         SCOOTER_RENTAL,
+        MOTORBIKE_TO_PARK,
         NOT_SET -> GraphQLTypes.GraphQLPlanTransferMode.WALK;
     };
   }

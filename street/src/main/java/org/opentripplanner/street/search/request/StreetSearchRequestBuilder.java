@@ -27,6 +27,7 @@ public class StreetSearchRequestBuilder {
   CarRequest car;
   WheelchairRequest wheelchair;
   ScooterRequest scooter;
+  MotorbikeRequest motorbike;
   ElevatorRequest elevator;
 
   @Nullable
@@ -50,6 +51,7 @@ public class StreetSearchRequestBuilder {
     this.bike = original.bike();
     this.car = original.car();
     this.scooter = original.scooter();
+    this.motorbike = original.motorbike();
     this.wheelchair = original.wheelchair();
     this.elevator = original.elevator();
     this.rentalPeriod = original.rentalPeriod();
@@ -128,6 +130,12 @@ public class StreetSearchRequestBuilder {
 
   public StreetSearchRequestBuilder withScooter(Consumer<ScooterRequest.Builder> body) {
     this.scooter = this.scooter.copyOf().apply(body).build();
+    return this;
+  }
+
+  /** [Hanoi Phase 3] Cập nhật cấu hình tham số xe máy 2 bánh cho {@link StreetSearchRequest}. */
+  public StreetSearchRequestBuilder withMotorbike(Consumer<MotorbikeRequest.Builder> body) {
+    this.motorbike = this.motorbike.copyOf().apply(body).build();
     return this;
   }
 

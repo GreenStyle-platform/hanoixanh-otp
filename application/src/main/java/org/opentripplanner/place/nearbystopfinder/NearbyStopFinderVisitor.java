@@ -9,10 +9,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import org.opentripplanner.astar.spi.TraverseVisitor;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.place.api.NearbyStop;
+import org.opentripplanner.routing.algorithm.raptoradapter.router.street.hanoi.HanoiStopFilterStrategy;
 import org.opentripplanner.street.model.edge.Edge;
 import org.opentripplanner.street.model.edge.StreetEdge;
 import org.opentripplanner.street.model.vertex.StreetVertex;
@@ -39,6 +41,9 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
   private final Set<Vertex> ignoreVertices;
   private final boolean reverseDirection;
 
+  @Nullable
+  private final HanoiStopFilterStrategy stopFilterStrategy;
+
   private final List<NearbyStop> transitStopsFound = new ArrayList<>();
   private final MinMap<FeedScopedId, State> statesForAreaStopIds = new MinMap<>(
     Comparator.comparingDouble(State::getWeight)
@@ -49,9 +54,23 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
     Set<Vertex> ignoreVertices,
     boolean reverseDirection
   ) {
+    this(originVertices, ignoreVertices, reverseDirection, null);
+  }
+
+  /**
+   * [Hanoi Phase 3] Constructor mở rộng nhận {@link HanoiStopFilterStrategy} để cắt tỉa trạm
+   * theo phân cấp Hub ngay trong lúc duyệt Dijkstra.
+   */
+  NearbyStopFinderVisitor(
+    Set<Vertex> originVertices,
+    Set<Vertex> ignoreVertices,
+    boolean reverseDirection,
+    @Nullable HanoiStopFilterStrategy stopFilterStrategy
+  ) {
     this.originVertices = requireNonNull(originVertices);
     this.ignoreVertices = requireNonNull(ignoreVertices);
     this.reverseDirection = reverseDirection;
+    this.stopFilterStrategy = stopFilterStrategy;
   }
 
   @Override
@@ -63,7 +82,12 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
     }
 
     if (vertex instanceof TransitStopVertex tsv && state.isFinal()) {
-      transitStopsFound.add(NearbyStop.nearbyStopForState(state, tsv.getId()));
+      var candidate = NearbyStop.nearbyStopForState(state, tsv.getId());
+      if (stopFilterStrategy != null) {
+        stopFilterStrategy.considerStop(candidate, tsv);
+      } else {
+        transitStopsFound.add(candidate);
+      }
     }
 
     if (
@@ -86,6 +110,9 @@ class NearbyStopFinderVisitor implements TraverseVisitor<State, Edge> {
   public void visitEnqueue() {}
 
   List<NearbyStop> transitStopsFound() {
+    if (stopFilterStrategy != null) {
+      return stopFilterStrategy.resolveAcceptedStops();
+    }
     return transitStopsFound;
   }
 

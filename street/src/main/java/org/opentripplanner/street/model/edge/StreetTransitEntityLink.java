@@ -120,6 +120,14 @@ public abstract class StreetTransitEntityLink<T extends Vertex>
         }
         yield buildState(s0, s1);
       }
+      // [Hanoi Phase 3] Xe máy cá nhân (MOTORBIKE) không được chạy thẳng vào ga khi chưa gửi xe
+      // ở bãi P&R (chỉ cho phép vào ga sau khi đã gửi xe sang WALK).
+      case MOTORBIKE -> {
+        if (s0.getRequest().mode().includesParking() && !s0.isVehicleParked()) {
+          yield State.empty();
+        }
+        yield buildState(s0, s1);
+      }
       // If Kiss & Ride (Taxi) mode is not enabled allow car traversal so that the Stop
       // may be reached by car
       case WALK -> buildState(s0, s1);

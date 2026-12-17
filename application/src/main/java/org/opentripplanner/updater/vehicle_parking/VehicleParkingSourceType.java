@@ -7,4 +7,6 @@ public enum VehicleParkingSourceType {
   BIKELY,
   BIKEEP,
   SIRI_FM,
+  /** [Hanoi Phase 3] Nguồn bãi giữ xe máy P&R Hà Nội đọc từ GeoJSON. */
+  HANOI_MOTORBIKE_PARKING,
 }

@@ -4,6 +4,8 @@ import org.opentripplanner.ext.vehicleparking.bikeep.BikeepUpdater;
 import org.opentripplanner.ext.vehicleparking.bikeep.BikeepUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.bikely.BikelyUpdater;
 import org.opentripplanner.ext.vehicleparking.bikely.BikelyUpdaterParameters;
+import org.opentripplanner.ext.vehicleparking.hanoi.HanoiMotorbikeParkingDataSource;
+import org.opentripplanner.ext.vehicleparking.hanoi.HanoiMotorbikeParkingUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.liipi.LiipiParkUpdater;
 import org.opentripplanner.ext.vehicleparking.liipi.LiipiParkUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.parkapi.BicycleParkAPIUpdater;
@@ -39,6 +41,9 @@ public class VehicleParkingDataSourceFactory {
       );
       case BIKELY -> new BikelyUpdater((BikelyUpdaterParameters) parameters);
       case BIKEEP -> new BikeepUpdater((BikeepUpdaterParameters) parameters);
+      case HANOI_MOTORBIKE_PARKING -> new HanoiMotorbikeParkingDataSource(
+        (HanoiMotorbikeParkingUpdaterParameters) parameters
+      );
       case SIRI_FM -> throw new IllegalArgumentException("Cannot instantiate SIRI-FM data source");
     };
   }

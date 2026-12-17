@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Set;
 import org.opentripplanner.ext.vehicleparking.bikeep.BikeepUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.bikely.BikelyUpdaterParameters;
+import org.opentripplanner.ext.vehicleparking.hanoi.HanoiMotorbikeParkingUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.liipi.LiipiParkUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.parkapi.ParkAPIUpdaterParameters;
 import org.opentripplanner.ext.vehicleparking.sirifm.SiriFmUpdaterParameters;
@@ -112,6 +113,20 @@ public class VehicleParkingUpdaterConfig {
           .summary("How often to update the source.")
           .asDuration(Duration.ofMinutes(1)),
         HttpHeadersConfig.headers(c, V2_6)
+      );
+      case HANOI_MOTORBIKE_PARKING -> new HanoiMotorbikeParkingUpdaterParameters(
+        updaterRef,
+        c
+          .of("url")
+          .since(V2_6)
+          .summary("GeoJSON path or URL for Hanoi motorbike P&R lots.")
+          .asString(null),
+        feedId,
+        c
+          .of("frequency")
+          .since(V2_6)
+          .summary("How often to reload Hanoi motorbike parking data.")
+          .asDuration(Duration.ofMinutes(15))
       );
     };
   }

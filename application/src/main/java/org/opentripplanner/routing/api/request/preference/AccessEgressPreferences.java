@@ -156,7 +156,12 @@ public final class AccessEgressPreferences implements Serializable {
   }
 
   private static DurationForEnum<StreetMode> durationForStreetModeOf(Duration defaultValue) {
-    return DurationForEnum.of(StreetMode.class).withDefault(defaultValue).build();
+    // [Hanoi Phase 3] Giới hạn chặng đầu xe máy gửi bãi mặc định 15 phút (~4-6 km bao gồm 3 phút gửi xe)
+    // đúng phạm vi First-Mile Park & Ride Hà Nội, tránh chạy xuyên nội đô và chặn bùng nổ Dijkstra.
+    return DurationForEnum.of(StreetMode.class)
+      .withDefault(defaultValue)
+      .with(StreetMode.MOTORBIKE_TO_PARK, ofMinutes(15))
+      .build();
   }
 
   private static TimeAndCostPenaltyForEnum<StreetMode> createDefaultCarPenalty() {

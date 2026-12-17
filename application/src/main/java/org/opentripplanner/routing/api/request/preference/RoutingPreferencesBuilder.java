@@ -16,6 +16,7 @@ public class RoutingPreferencesBuilder {
   private BikePreferences bike = null;
   private CarPreferences car = null;
   private ScooterPreferences scooter = null;
+  private MotorbikePreferences motorbike = null;
   private SystemPreferences system = null;
   private ItineraryFilterPreferences itineraryFilter = null;
   private Locale locale = null;
@@ -105,6 +106,16 @@ public class RoutingPreferencesBuilder {
 
   public RoutingPreferencesBuilder withScooter(Consumer<ScooterPreferences.Builder> body) {
     this.scooter = ifNotNull(this.scooter, original.scooter()).copyOf().apply(body).build();
+    return this;
+  }
+
+  public MotorbikePreferences motorbike() {
+    return motorbike == null ? original.motorbike() : motorbike;
+  }
+
+  /** [Hanoi Phase 3] Cập nhật cấu hình tham số xe máy 2 bánh cho {@link RoutingPreferences}. */
+  public RoutingPreferencesBuilder withMotorbike(Consumer<MotorbikePreferences.Builder> body) {
+    this.motorbike = ifNotNull(this.motorbike, original.motorbike()).copyOf().apply(body).build();
     return this;
   }
 

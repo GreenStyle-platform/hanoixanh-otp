@@ -33,7 +33,7 @@ public class SimpleIntersectionTraversalCalculator
       return 0;
     }
 
-    if (mode.isDrivingIsh()) {
+    if (mode.isDrivingIsh() || mode.isMotorbike()) {
       return computeDrivingTraversalDuration(v, from, to);
     } else if (mode.isCyclingIsh()) {
       return computeCyclingTraversalDuration(v, from, to, toSpeed);

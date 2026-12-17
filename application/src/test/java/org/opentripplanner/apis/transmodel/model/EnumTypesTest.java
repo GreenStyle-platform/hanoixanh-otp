@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.opentripplanner.apis.transmodel.model.EnumTypes.LEG_MODE;
 import static org.opentripplanner.apis.transmodel.model.EnumTypes.RELATIVE_DIRECTION;
 import static org.opentripplanner.apis.transmodel.model.EnumTypes.ROUTING_ERROR_CODE;
+import static org.opentripplanner.apis.transmodel.model.EnumTypes.STREET_MODE;
 import static org.opentripplanner.apis.transmodel.model.EnumTypes.TRANSPORT_MODE;
 import static org.opentripplanner.apis.transmodel.model.EnumTypes.map;
 
@@ -23,6 +24,8 @@ import org.opentripplanner.apis.transmodel.mapping.RelativeDirectionMapper;
 import org.opentripplanner.core.model.doc.DocumentedEnum;
 import org.opentripplanner.model.plan.walkstep.RelativeDirection;
 import org.opentripplanner.routing.api.response.RoutingErrorCode;
+import org.opentripplanner.street.model.StreetMode;
+import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.transit.model.basic.TransitMode;
 
 class EnumTypesTest {
@@ -120,6 +123,15 @@ class EnumTypesTest {
   void assertCarpoolIsMappedInBothModeEnums() {
     assertEquals(TransitMode.CARPOOL, mappedValue(TRANSPORT_MODE, "carpool"));
     assertEquals(TransitMode.CARPOOL, mappedValue(LEG_MODE, "carpool"));
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra LEG_MODE và STREET_MODE ánh xạ đúng thực thể xe máy.
+   */
+  @Test
+  void assertMotorbikeIsMappedInLegAndStreetEnums() {
+    assertEquals(TraverseMode.MOTORBIKE, mappedValue(LEG_MODE, "motorbike"));
+    assertEquals(StreetMode.MOTORBIKE_TO_PARK, mappedValue(STREET_MODE, "motorbike_park"));
   }
 
   private static Object mappedValue(GraphQLEnumType type, String apiName) {

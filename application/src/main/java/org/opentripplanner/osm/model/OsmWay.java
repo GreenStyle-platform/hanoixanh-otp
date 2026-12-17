@@ -93,6 +93,79 @@ public class OsmWay extends OsmEntity {
   }
 
   /**
+   * [Hanoi Phase 1] Kiểm tra way có phải hạ tầng cầu vượt bộ hành, hầm đi bộ hoặc nhà ga/sân ga
+   * công cộng hay không, nhằm lan truyền bit 11 sang các đoạn {@code highway=steps} nối trực tiếp
+   * (trên OSM Hà Nội, đa số cầu thang dẫn lên cầu vượt chỉ gắn {@code highway=steps} mà không lặp
+   * lại tag {@code bridge=yes}/{@code layer=1}).
+   */
+  public boolean isTransitOrFootbridgeInfrastructure() {
+    if (
+      isTagTrue("tunnel") ||
+      isTagTrue("indoor") ||
+      isTag("railway", "station") ||
+      isTag("public_transport", "station") ||
+      isTag("public_transport", "platform")
+    ) {
+      return true;
+    }
+    boolean isBridge = isTagTrue("bridge") || isTag("bridge", "viaduct");
+    return (
+      isBridge &&
+      (isTag("highway", "footway") ||
+        isTag("highway", "path") ||
+        isTag("highway", "pedestrian") ||
+        isTag("highway", "steps"))
+    );
+  }
+
+  /**
+   * [Hanoi Phase 3] Xác định đoạn đường OSM có cấm xe máy 2 bánh có động cơ hay không
+   * để nạp vào bit 12 ({@code MOTORBIKE_DISALLOWED_FLAG_INDEX}) của {@code StreetEdge}:
+   * <ul>
+   *   <li>Cho phép nếu có tag tường minh {@code motorcycle=yes|designated|permissive}.</li>
+   *   <li>Cấm nếu có {@code motorcycle=no}, {@code motor_vehicle=no}, {@code vehicle=no},
+   *   {@code motorroad=yes} (Vành đai 3 trên cao, Đại lộ Thăng Long làn chính),
+   *   hoặc thuộc nhóm đường bộ hành/xe đạp/cao tốc/BRT ({@code motorway}, {@code busway},
+   *   {@code footway}, {@code pedestrian}, {@code cycleway}, {@code steps}, {@code path}).</li>
+   *   <li>Ngõ hẹp ({@code service=alley}, {@code living_street}) trả {@code false} để xe máy đi qua.</li>
+   * </ul>
+   */
+  public boolean isMotorbikeDisallowed() {
+    if (isTag("motorcycle", "no") || isTag("motor_vehicle", "no") || isTag("vehicle", "no")) {
+      return true;
+    }
+    if (
+      isTagTrue("motorcycle") ||
+      isTag("motorcycle", "designated") ||
+      isTag("motorcycle", "permissive")
+    ) {
+      return false;
+    }
+    if (isTagTrue("motorroad") || isSteps()) {
+      return true;
+    }
+    String highway = getTag("highway");
+    if (highway == null) {
+      return false;
+    }
+    return switch (highway) {
+      case
+        "motorway",
+        "motorway_link",
+        "busway",
+        "footway",
+        "pedestrian",
+        "cycleway",
+        "steps",
+        "corridor",
+        "bridleway",
+        "platform",
+        "path" -> true;
+      default -> false;
+    };
+  }
+
+  /**
    * Checks the wheelchair-accessibility of this way. Stairs and escalators are by default
    * inaccessible but can be made accessible if they explicitly set wheelchair=true.
    */

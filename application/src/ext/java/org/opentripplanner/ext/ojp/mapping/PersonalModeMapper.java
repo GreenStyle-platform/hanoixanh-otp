@@ -21,6 +21,7 @@ class PersonalModeMapper {
       case WALK -> PersonalModesEnumeration.FOOT;
       case BICYCLE -> PersonalModesEnumeration.BICYCLE;
       case SCOOTER -> PersonalModesEnumeration.SCOOTER;
+      case MOTORBIKE -> PersonalModesEnumeration.MOTORCYCLE;
       case CAR, FLEX -> PersonalModesEnumeration.CAR;
     };
   }

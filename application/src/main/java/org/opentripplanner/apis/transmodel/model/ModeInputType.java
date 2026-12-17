@@ -24,6 +24,17 @@ public class ModeInputType {
         .type(EnumTypes.STREET_MODE)
         .build()
     )
+    // [Hanoi Phase 3] Danh sách đa phương thức cho chặng đầu (Multi-Mode Access Union, vd: [foot, motorbike_park])
+    .field(
+      GraphQLInputObjectField.newInputObjectField()
+        .name("accessModes")
+        .description(
+          "Optional list of street modes for Multi-Mode Access Union (e.g. [foot, motorbike_park]) " +
+            "evaluated in a single RAPTOR search. Overrides accessMode when non-empty."
+        )
+        .type(new GraphQLList(EnumTypes.STREET_MODE))
+        .build()
+    )
     .field(
       GraphQLInputObjectField.newInputObjectField()
         .name("egressMode")

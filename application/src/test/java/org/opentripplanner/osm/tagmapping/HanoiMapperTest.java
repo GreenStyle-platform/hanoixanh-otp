@@ -11,10 +11,13 @@ import static org.opentripplanner.street.model.StreetTraversalPermission.PEDESTR
 import static org.opentripplanner.street.model.StreetTraversalPermission.PEDESTRIAN_AND_BICYCLE;
 
 import org.junit.jupiter.api.Test;
+import org.opentripplanner.ext.vehicleparking.hanoi.HanoiMotorbikeParkingDataSource;
+import org.opentripplanner.ext.vehicleparking.hanoi.HanoiMotorbikeParkingUpdaterParameters;
 import org.opentripplanner.osm.model.OsmWay;
 import org.opentripplanner.osm.model.TraverseDirection;
 import org.opentripplanner.osm.wayproperty.WayPropertySet;
 import org.opentripplanner.osm.wayproperty.specifier.NarrowRoadWidthSpecifier;
+import org.opentripplanner.service.vehicleparking.model.VehicleParking;
 
 /**
  * [Hanoi Phase 1] Bộ test JUnit 5 kiểm chứng {@link HanoiMapper}, {@link NarrowRoadWidthSpecifier}
@@ -195,5 +198,62 @@ public class HanoiMapperTest {
       .build();
     assertFalse(escalator.isStairs());
     assertFalse(escalator.isTransitOrFootbridgeStairs());
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra logic nhận diện đường cấm xe máy 2 bánh có động cơ
+   * ({@link OsmWay#isMotorbikeDisallowed()}) và nạp dữ liệu 26 bãi gửi xe máy P&amp;R Hà Nội.
+   */
+  @Test
+  void identifiesMotorbikeDisallowedWaysAndLoadsHanoiParkingGeoJson() {
+    // Vành đai 3 trên cao / đường dành riêng ô tô -> cấm xe máy.
+    var ringRoad3 = OsmWay.of().withTag("highway", "trunk").withTag("motorroad", "yes").build();
+    assertTrue(ringRoad3.isMotorbikeDisallowed());
+
+    // Đường dạo bộ công viên, phố đi bộ, làn xe đạp -> cấm xe máy.
+    assertTrue(OsmWay.of().withTag("highway", "footway").build().isMotorbikeDisallowed());
+    assertTrue(OsmWay.of().withTag("highway", "pedestrian").build().isMotorbikeDisallowed());
+    assertTrue(OsmWay.of().withTag("highway", "cycleway").build().isMotorbikeDisallowed());
+
+    // Ngõ hẹp, đường dân sinh, đường trục chính và Cầu Long Biên (motorcycle=yes) -> cho xe máy.
+    assertFalse(
+      OsmWay.of().withTag("highway", "service").withTag("service", "alley").build().isMotorbikeDisallowed()
+    );
+    assertFalse(OsmWay.of().withTag("highway", "primary").withTag("bicycle", "no").build().isMotorbikeDisallowed());
+    assertFalse(
+      OsmWay.of()
+        .withTag("highway", "secondary")
+        .withTag("motorcar", "no")
+        .withTag("motorcycle", "yes")
+        .build()
+        .isMotorbikeDisallowed()
+    );
+
+    // Kiểm tra nạp đủ bãi giữ xe máy quanh Metro 2A, Tuyến 3 và các Hub lớn từ GeoJSON mặc định.
+    var ds = new HanoiMotorbikeParkingDataSource(
+      new HanoiMotorbikeParkingUpdaterParameters(
+        "hanoi-pr",
+        null,
+        "hanoi_pr",
+        java.time.Duration.ofMinutes(15)
+      )
+    );
+    assertTrue(ds.update());
+    var lots = ds.getUpdates();
+    assertTrue(lots.size() >= 25);
+    assertTrue(lots.stream().allMatch(VehicleParking::hasMotorbikePlaces));
+    assertTrue(lots.stream().noneMatch(VehicleParking::hasBicyclePlaces));
+    assertTrue(lots.stream().noneMatch(VehicleParking::hasCarPlaces));
+    assertTrue(
+      lots
+        .stream()
+        .allMatch(
+          vp ->
+            vp.getCapacity() != null &&
+            vp.getCapacity().getMotorbikeSpaces() != null &&
+            vp.getCapacity().getBicycleSpaces() == null &&
+            vp.getMotorbikeFeeVnd() == 5000
+        )
+    );
   }
 }

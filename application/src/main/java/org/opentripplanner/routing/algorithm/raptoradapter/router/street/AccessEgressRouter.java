@@ -4,10 +4,12 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import org.opentripplanner.framework.application.OTPRequestTimeoutException;
 import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.place.nearbystopfinder.NearbyStopFactory;
 import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
+import org.opentripplanner.routing.algorithm.raptoradapter.router.street.hanoi.HanoiStopFilterStrategy;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.linking.LinkingContext;
 import org.opentripplanner.street.model.StreetMode;
@@ -35,6 +37,32 @@ public class AccessEgressRouter {
     int maxStopCount,
     LinkingContext linkingContext
   ) {
+    return findAccessEgresses(
+      request,
+      streetMode,
+      extensionRequestContexts,
+      accessOrEgress,
+      durationLimit,
+      maxStopCount,
+      linkingContext,
+      null
+    );
+  }
+
+  /**
+   * [Hanoi Phase 3] Phiên bản mở rộng nhận thêm {@link HanoiStopFilterStrategy} để cắt tỉa
+   * trạm theo phân cấp Hub ngay trong lượt duyệt Dijkstra.
+   */
+  public static Collection<NearbyStop> findAccessEgresses(
+    RouteRequest request,
+    StreetMode streetMode,
+    Collection<ExtensionRequestContext> extensionRequestContexts,
+    AccessEgressType accessOrEgress,
+    Duration durationLimit,
+    int maxStopCount,
+    LinkingContext linkingContext,
+    @Nullable HanoiStopFilterStrategy stopFilterStrategy
+  ) {
     OTPRequestTimeoutException.checkForTimeout();
 
     // Note: We calculate access/egresses in two parts. First we fetch the stops with zero distance.
@@ -59,6 +87,7 @@ public class AccessEgressRouter {
     var streetAccessEgress = StreetNearbyStopFinder.of(null)
       .withIgnoreVertices(ignoreVertices)
       .withExtensionRequestContexts(extensionRequestContexts)
+      .withStopFilterStrategy(stopFilterStrategy)
       .build()
       .findNearbyStops(
         originVertices,

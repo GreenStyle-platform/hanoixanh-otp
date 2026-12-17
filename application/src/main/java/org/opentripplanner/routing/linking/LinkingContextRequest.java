@@ -2,6 +2,7 @@ package org.opentripplanner.routing.linking;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import org.opentripplanner.model.GenericLocation;
 import org.opentripplanner.street.model.StreetMode;
@@ -18,6 +19,9 @@ public class LinkingContextRequest {
   private final StreetMode egressMode;
   private final StreetMode directMode;
   private final StreetMode transferMode;
+  /** [Hanoi Phase 3] Tập hợp các mode access/egress cần gắn cạnh tạm khi Union đa phương thức. */
+  private final Set<StreetMode> accessModes;
+  private final Set<StreetMode> egressModes;
 
   private LinkingContextRequest() {
     this.from = null;
@@ -27,6 +31,8 @@ public class LinkingContextRequest {
     this.egressMode = StreetMode.NOT_SET;
     this.directMode = StreetMode.NOT_SET;
     this.transferMode = StreetMode.NOT_SET;
+    this.accessModes = Set.of(StreetMode.NOT_SET);
+    this.egressModes = Set.of(StreetMode.NOT_SET);
   }
 
   public LinkingContextRequest(LinkingContextRequestBuilder builder) {
@@ -37,6 +43,12 @@ public class LinkingContextRequest {
     this.egressMode = builder.egressMode();
     this.directMode = builder.directMode();
     this.transferMode = builder.transferMode();
+    this.accessModes = builder.accessModes().isEmpty()
+      ? Set.of(this.accessMode)
+      : Set.copyOf(builder.accessModes());
+    this.egressModes = builder.egressModes().isEmpty()
+      ? Set.of(this.egressMode)
+      : Set.copyOf(builder.egressModes());
   }
 
   public static LinkingContextRequestBuilder of() {
@@ -74,6 +86,16 @@ public class LinkingContextRequest {
 
   public StreetMode transferMode() {
     return transferMode;
+  }
+
+  /** [Hanoi Phase 3] Tập mode access đầy đủ dùng khi gắn cạnh tạm cho Multi-Mode Union. */
+  public Set<StreetMode> accessModes() {
+    return accessModes;
+  }
+
+  /** [Hanoi Phase 3] Tập mode egress đầy đủ dùng khi gắn cạnh tạm cho Multi-Mode Union. */
+  public Set<StreetMode> egressModes() {
+    return egressModes;
   }
 
   @Override

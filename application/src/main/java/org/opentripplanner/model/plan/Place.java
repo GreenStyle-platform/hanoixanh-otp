@@ -208,6 +208,9 @@ public class Place {
     final StreetSearchRequest request = state.getRequest();
     if (request.mode().includesDriving()) {
       traverseMode = TraverseMode.CAR;
+    } else if (request.mode().includesMotorbike()) {
+      // [Hanoi Phase 3] Nhận diện thực thể xe máy khi tạo Place tại lối vào bãi đỗ xe máy P&R
+      traverseMode = TraverseMode.MOTORBIKE;
     } else if (request.mode().includesBiking()) {
       traverseMode = TraverseMode.BICYCLE;
     }

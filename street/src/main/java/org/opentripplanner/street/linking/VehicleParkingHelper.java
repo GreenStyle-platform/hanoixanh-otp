@@ -72,12 +72,18 @@ public class VehicleParkingHelper {
       from.isWalkAccessible() &&
       to.isWalkAccessible();
 
+    // [Hanoi Phase 3] Nối cạnh VehicleParkingEdge riêng cho bãi giữ xe máy (dù bicyclePlaces=false).
+    var usableForMotorbikeParking =
+      from.getVehicleParking().hasMotorbikePlaces() &&
+      from.isWalkAccessible() &&
+      to.isWalkAccessible();
+
     var usableForCarParking =
       from.getVehicleParking().hasAnyCarPlaces() &&
       ((from.isCarAccessible() && to.isWalkAccessible()) ||
         (from.isWalkAccessible() && to.isCarAccessible()));
 
-    return usableForBikeParking || usableForCarParking;
+    return usableForBikeParking || usableForMotorbikeParking || usableForCarParking;
   }
 
   private <T extends Vertex> T addToGraph(T vertex) {

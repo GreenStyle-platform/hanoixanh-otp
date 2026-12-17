@@ -61,6 +61,12 @@ public enum StreetMode implements DocumentedEnum<StreetMode> {
   CAR_HAILING(Feature.ACCESS, Feature.EGRESS, Feature.DRIVING, Feature.PICKUP),
 
   /**
+   * [Hanoi Phase 3] Xe máy cá nhân gửi bãi quanh ga Metro hoặc Hub trung chuyển rồi đi bộ lên trạm
+   * (Park &amp; Ride 2 bánh — đi xuyên được ngõ hẹp nhưng không vào cao tốc/phố đi bộ).
+   */
+  MOTORBIKE_TO_PARK(Feature.ACCESS, Feature.WALKING, Feature.MOTORBIKE, Feature.PARKING),
+
+  /**
    * Carpool or rideshare with other passengers traveling in the same direction.
    * <p>
    * Use this mode in routing requests to enable carpooling. Itineraries returned will use
@@ -94,6 +100,8 @@ public enum StreetMode implements DocumentedEnum<StreetMode> {
     RENTING,
     PARKING,
     PICKUP,
+    /** [Hanoi Phase 3] Đánh dấu phương thức 2 bánh có động cơ (xe máy cá nhân / xe ôm 2 bánh). */
+    MOTORBIKE,
   }
 
   private final Set<Feature> features;
@@ -140,6 +148,14 @@ public enum StreetMode implements DocumentedEnum<StreetMode> {
 
   public boolean includesPickup() {
     return features.contains(Feature.PICKUP);
+  }
+
+  /**
+   * [Hanoi Phase 3] Trả về {@code true} nếu mode sử dụng xe 2 bánh có động cơ (xe máy gửi bãi
+   * hoặc xe ôm công nghệ 2 bánh).
+   */
+  public boolean includesMotorbike() {
+    return features.contains(Feature.MOTORBIKE);
   }
 
   @Override
@@ -196,6 +212,9 @@ public enum StreetMode implements DocumentedEnum<StreetMode> {
       Using a car hailing app like Uber or Lyft to get to a train station or all the way to the destination.
 
       See [the sandbox documentation](sandbox/RideHailing.md) on how to configure it.
+      """;
+      case MOTORBIKE_TO_PARK -> """
+      Riding a personal motorbike to a motorbike park-and-ride lot near a Metro or transit hub, then walking to the station.
       """;
       case CARPOOL -> """
       Carpool or rideshare with other passengers going in the same direction.

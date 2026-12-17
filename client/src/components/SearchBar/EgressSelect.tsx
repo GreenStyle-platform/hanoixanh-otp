@@ -19,10 +19,15 @@ export function EgressSelect({
         className="input-medium"
         onChange={(e) => {
           if (e.target.value !== 'not_selected') {
+            // [Hanoi Phase 3] Nếu chưa chọn accessMode/accessModes, tự giữ mặc định Foot để tránh lỗi NOT_SET
+            const hasAccessModes =
+              tripQueryVariables.modes?.accessModes && tripQueryVariables.modes.accessModes.length > 0;
+            const accessMode = hasAccessModes ? undefined : tripQueryVariables.modes?.accessMode || StreetMode.Foot;
             setTripQueryVariables({
               ...tripQueryVariables,
               modes: {
                 ...tripQueryVariables.modes,
+                accessMode,
                 egressMode: e.target.value as StreetMode,
               },
             });
@@ -30,7 +35,10 @@ export function EgressSelect({
             setTripQueryVariables({
               ...tripQueryVariables,
               modes:
-                tripQueryVariables.modes?.directMode || tripQueryVariables.modes?.transportModes
+                tripQueryVariables.modes?.directMode ||
+                tripQueryVariables.modes?.transportModes ||
+                tripQueryVariables.modes?.accessMode ||
+                (tripQueryVariables.modes?.accessModes && tripQueryVariables.modes.accessModes.length > 0)
                   ? {
                       ...tripQueryVariables.modes,
                       egressMode: undefined,
