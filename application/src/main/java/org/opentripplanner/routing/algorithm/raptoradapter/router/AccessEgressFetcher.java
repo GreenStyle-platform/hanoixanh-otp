@@ -8,7 +8,12 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
 import org.opentripplanner.ext.carpooling.CarpoolingService;
 import org.opentripplanner.ext.dataoverlay.configuration.DataOverlayParameterBindings;
@@ -24,6 +29,9 @@ import org.opentripplanner.routing.algorithm.raptoradapter.router.startonboardac
 import org.opentripplanner.routing.algorithm.raptoradapter.router.street.AccessEgressRouter;
 import org.opentripplanner.routing.algorithm.raptoradapter.router.street.AccessEgressType;
 import org.opentripplanner.routing.algorithm.raptoradapter.router.street.FlexAccessEgressRouter;
+import org.opentripplanner.routing.algorithm.raptoradapter.router.street.hanoi.HanoiAccessEgressCostInjector;
+import org.opentripplanner.routing.algorithm.raptoradapter.router.street.hanoi.HanoiStopFilterStrategy;
+import org.opentripplanner.routing.algorithm.raptoradapter.router.street.hanoi.StopHierarchyIndex;
 import org.opentripplanner.routing.algorithm.raptoradapter.transit.RoutingAccessEgress;
 import org.opentripplanner.routing.algorithm.raptoradapter.transit.mappers.AccessEgressMapper;
 import org.opentripplanner.routing.algorithm.raptoradapter.transit.request.RaptorRoutingRequestTransitData;
@@ -153,7 +161,7 @@ class AccessEgressFetcher {
 
   private Collection<? extends RoutingAccessEgress> fetchAccessEgresses(AccessEgressType type) {
     var streetRequest = type.isAccess() ? request.journey().access() : request.journey().egress();
-    StreetMode mode = streetRequest.mode();
+    Set<StreetMode> modes = streetRequest.modes();
 
     // Prepare access/egress lists
     var accessBuilder = request.copyOf();
@@ -170,8 +178,96 @@ class AccessEgressFetcher {
 
     var accessRequest = accessBuilder.buildRequest();
 
-    var accessEgressPreferences = accessRequest.preferences().street().accessEgress();
+    // Trường hợp đơn phương thức: giữ nguyên luồng gốc của OTP2 (chỉ bổ sung Hub Pruning nếu bật).
+    if (!streetRequest.isMultiMode()) {
+      return fetchSingleModeAccessEgress(
+        accessRequest,
+        streetRequest.mode(),
+        type,
+        streetRequest.isHubPruningEnabled()
+      );
+    }
 
+    // [Hanoi Phase 3] Chế độ Multi-Mode Access/Egress Union:
+    // Khởi chạy song song từng mode trong tập {WALK, MOTORBIKE_TO_PARK, ...}
+    // thông qua CompletableFuture rồi hợp nhất vào 1 lượt McRangeRaptor duy nhất.
+    Map<StreetMode, CompletableFuture<List<RoutingAccessEgress>>> futures = new LinkedHashMap<>();
+    for (StreetMode branchMode : modes) {
+      futures.put(
+        branchMode,
+        CompletableFuture.supplyAsync(() ->
+          fetchSingleModeAccessEgress(
+            accessRequest,
+            branchMode,
+            type,
+            streetRequest.isHubPruningEnabled()
+          )
+        )
+      );
+    }
+
+    Map<StreetMode, List<RoutingAccessEgress>> rawByMode = new LinkedHashMap<>();
+    try {
+      for (var entry : futures.entrySet()) {
+        rawByMode.put(entry.getKey(), entry.getValue().join());
+      }
+    } catch (CompletionException e) {
+      if (e.getCause() instanceof RuntimeException re) {
+        throw re;
+      }
+      throw e;
+    }
+
+    boolean hasWalkBranch = modes.contains(StreetMode.WALK);
+    List<RoutingAccessEgress> walkPaths = rawByMode.getOrDefault(StreetMode.WALK, List.of());
+    var accessEgressPreferences = accessRequest.preferences().street().accessEgress();
+    var penaltyConfig = accessEgressPreferences.penalty();
+    var costInjector = new HanoiAccessEgressCostInjector();
+
+    // Áp penalty riêng cho nhánh WALK trước để lấy mốc c1() chính xác cho Pareto Guard vòng 0.
+    List<RoutingAccessEgress> decoratedWalk = hasWalkBranch
+      ? costInjector.applyModePenaltyAndVot(
+          StreetMode.WALK,
+          walkPaths,
+          penaltyConfig.valueOf(StreetMode.WALK),
+          Map.of()
+        )
+      : List.of();
+    Map<Integer, Integer> minWalkC1ByStop = HanoiAccessEgressCostInjector.indexMinWalkCostByStop(
+      decoratedWalk
+    );
+
+    List<RoutingAccessEgress> merged = new ArrayList<>(decoratedWalk);
+    for (var entry : rawByMode.entrySet()) {
+      StreetMode branchMode = entry.getKey();
+      if (branchMode == StreetMode.WALK) {
+        continue;
+      }
+      // Khử trùng lặp: nếu tập Union đã có WALK thì bỏ qua các đường thuần đi bộ
+      // phát sinh từ nhánh thuê xe / gọi xe để không nạp trùng 2 đường WALK vào vòng 0.
+      List<RoutingAccessEgress> modePaths = hasWalkBranch
+        ? entry.getValue().stream().filter(ae -> !ae.isWalkOnly()).toList()
+        : entry.getValue();
+
+      merged.addAll(
+        costInjector.applyModePenaltyAndVot(
+          branchMode,
+          modePaths,
+          penaltyConfig.valueOf(branchMode),
+          minWalkC1ByStop
+        )
+      );
+    }
+    return merged;
+  }
+
+  private List<RoutingAccessEgress> fetchSingleModeAccessEgress(
+    RouteRequest accessRequest,
+    StreetMode mode,
+    AccessEgressType type,
+    boolean hubPruningEnabled
+  ) {
+    var accessEgressPreferences = accessRequest.preferences().street().accessEgress();
     Duration durationLimit = accessEgressPreferences.maxDuration().valueOf(mode);
     int stopCountLimit = accessEgressPreferences.maxStopCountLimit().limitForMode(mode);
 
@@ -179,6 +275,14 @@ class AccessEgressFetcher {
       accessRequest.preferences().system().dataOverlay(),
       dataOverlayParameterBindings
     );
+
+    // [Hanoi Phase 3] Chỉ kích hoạt StopHierarchyIndex khi hubPruningEnabled == true,
+    // cờ JVM hệ thống hanoi.hubPruningEnabled (mặc định true) được bật và mode thuộc nhóm 2 bánh.
+    HanoiStopFilterStrategy stopFilterStrategy =
+      hubPruningEnabled && isHubPruningGloballyEnabled() && shouldApplyHubPruning(mode)
+        ? new HanoiStopFilterStrategy(mode, StopHierarchyIndex.of(transitService, graph))
+        : null;
+
     var nearbyStops = AccessEgressRouter.findAccessEgresses(
       accessRequest,
       mode,
@@ -186,10 +290,11 @@ class AccessEgressFetcher {
       type,
       durationLimit,
       stopCountLimit,
-      linkingContext
+      linkingContext,
+      stopFilterStrategy
     );
     var accessEgresses = accessEgressMapper.mapNearbyStops(nearbyStops);
-    accessEgresses = timeshiftRideHailing(streetRequest, type, accessEgresses);
+    accessEgresses = timeshiftRideHailing(mode, type, accessEgresses);
 
     var results = new ArrayList<>(accessEgresses);
 
@@ -214,7 +319,7 @@ class AccessEgressFetcher {
     if (OTPFeature.CarPooling.isOn() && mode == StreetMode.CARPOOL) {
       var carpoolAccessEgressList = carpoolingService.routeAccessEgress(
         accessRequest,
-        streetRequest,
+        new StreetRequest(mode),
         type,
         transitServiceResolver,
         transitSearchTimeZero
@@ -223,6 +328,18 @@ class AccessEgressFetcher {
     }
 
     return results;
+  }
+
+  private static boolean shouldApplyHubPruning(StreetMode mode) {
+    return mode == StreetMode.MOTORBIKE_TO_PARK;
+  }
+
+  /**
+   * [Hanoi Phase 3] Cho phép bật/tắt Hub Stop Pruning ở mức JVM ({@code -Dhanoi.hubPruningEnabled=false})
+   * để chạy thí nghiệm đối chứng P3a vs P3b trên cùng {@code otp-shaded.jar} và {@code graph.obj}.
+   */
+  private static boolean isHubPruningGloballyEnabled() {
+    return Boolean.parseBoolean(System.getProperty("hanoi.hubPruningEnabled", "true"));
   }
 
   /**
@@ -235,11 +352,11 @@ class AccessEgressFetcher {
    * been added.
    */
   private List<RoutingAccessEgress> timeshiftRideHailing(
-    StreetRequest streetRequest,
+    StreetMode branchMode,
     AccessEgressType type,
     List<RoutingAccessEgress> accessEgressList
   ) {
-    if (streetRequest.mode() != StreetMode.CAR_HAILING) {
+    if (branchMode != StreetMode.CAR_HAILING) {
       return accessEgressList;
     }
     return RideHailingAccessShifter.shiftAccesses(

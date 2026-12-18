@@ -16,6 +16,7 @@ class ModeMapper {
       case CAR -> "CAR";
       case WALK -> "WALK";
       case SCOOTER -> "SCOOTER";
+      case MOTORBIKE -> "MOTORBIKE";
       case FLEX -> throw new IllegalStateException();
     };
   }

@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.opentripplanner.apis.support.InvalidInputException;
 import org.opentripplanner.street.model.StreetMode;
@@ -216,6 +218,45 @@ class RouteRequestMapperModesTest {
     var transitEnv = testCtx.executionContext(modesArgs);
     assertThrows(InvalidInputException.class, () ->
       RouteRequestMapper.toRouteRequest(transitEnv, testCtx.context())
+    );
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra GTFS GraphQL mapping cho MOTORBIKE_PARKING đơn lẻ và Multi-Mode [WALK, MOTORBIKE_PARKING].
+   */
+  @Test
+  void testMotorbikeParkingSingleAndMultiModeAccess() {
+    var singleArgs = testCtx.basicRequest();
+    singleArgs.put(
+      "modes",
+      Map.ofEntries(
+        entry("direct", List.of("MOTORBIKE_PARKING")),
+        entry("transit", Map.ofEntries(entry("access", List.of("MOTORBIKE_PARKING"))))
+      )
+    );
+    var singleRequest = RouteRequestMapper.toRouteRequest(
+      testCtx.executionContext(singleArgs),
+      testCtx.context()
+    );
+    assertEquals(StreetMode.MOTORBIKE_TO_PARK, singleRequest.journey().direct().mode());
+    assertEquals(StreetMode.MOTORBIKE_TO_PARK, singleRequest.journey().access().mode());
+    assertFalse(singleRequest.journey().access().isMultiMode());
+
+    var multiArgs = testCtx.basicRequest();
+    multiArgs.put(
+      "modes",
+      Map.ofEntries(
+        entry("transit", Map.ofEntries(entry("access", List.of("WALK", "MOTORBIKE_PARKING"))))
+      )
+    );
+    var multiRequest = RouteRequestMapper.toRouteRequest(
+      testCtx.executionContext(multiArgs),
+      testCtx.context()
+    );
+    assertTrue(multiRequest.journey().access().isMultiMode());
+    assertEquals(
+      Set.of(StreetMode.WALK, StreetMode.MOTORBIKE_TO_PARK),
+      multiRequest.journey().access().modes()
     );
   }
 }

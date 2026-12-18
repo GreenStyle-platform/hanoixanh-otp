@@ -11,6 +11,7 @@ import org.opentripplanner.routing.api.request.preference.BikePreferences;
 import org.opentripplanner.routing.api.request.preference.CarPreferences;
 import org.opentripplanner.routing.api.request.preference.ElevatorPreferences;
 import org.opentripplanner.routing.api.request.preference.EscalatorPreferences;
+import org.opentripplanner.routing.api.request.preference.MotorbikePreferences;
 import org.opentripplanner.routing.api.request.preference.ScooterPreferences;
 import org.opentripplanner.routing.api.request.preference.VehicleParkingPreferences;
 import org.opentripplanner.routing.api.request.preference.VehicleRentalPreferences;
@@ -26,6 +27,7 @@ import org.opentripplanner.street.search.request.BikeRequest;
 import org.opentripplanner.street.search.request.CarRequest;
 import org.opentripplanner.street.search.request.ElevatorRequest;
 import org.opentripplanner.street.search.request.EscalatorRequest;
+import org.opentripplanner.street.search.request.MotorbikeRequest;
 import org.opentripplanner.street.search.request.ParkingRequest;
 import org.opentripplanner.street.search.request.RentalPeriod;
 import org.opentripplanner.street.search.request.RentalRequest;
@@ -64,6 +66,7 @@ public class StreetSearchRequestMapper {
       .withBike(b -> mapBike(b, preferences.bike()))
       .withCar(b -> mapCar(b, preferences.car()))
       .withScooter(b -> mapScooter(b, preferences.scooter()))
+      .withMotorbike(b -> mapMotorbike(b, preferences.motorbike()))
       .withElevator(b -> mapElevator(b, street.elevator()))
       .withIntersectionTraversalCalculator(
         IntersectionTraversalCalculator.create(
@@ -170,6 +173,16 @@ public class StreetSearchRequestMapper {
       .withRental(b2 -> mapRental(b2, scooter.rental()))
       .withOptimizeType(scooter.optimizeType())
       .withOptimizeTriangle(mapTriangle(scooter.optimizeTriangle()))
+      .build();
+  }
+
+  /** [Hanoi Phase 3] Ánh xạ cấu hình ưu tiên xe máy từ {@link MotorbikePreferences} sang {@link MotorbikeRequest}. */
+  private static void mapMotorbike(
+    MotorbikeRequest.Builder b,
+    MotorbikePreferences motorbike
+  ) {
+    b.withReluctance(motorbike.reluctance())
+      .withParking(b2 -> mapParking(b2, motorbike.parking()))
       .build();
   }
 

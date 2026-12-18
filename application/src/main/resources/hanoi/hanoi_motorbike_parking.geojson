@@ -1,0 +1,136 @@
+{
+  "type": "FeatureCollection",
+  "name": "hanoi_motorbike_parking_p_and_r",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_cat_linh", "name": "Bai gui xe may Ga Cat Linh", "capacity": 180, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.8286, 21.0285] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_la_thanh", "name": "Bai gui xe may Ga La Thanh", "capacity": 120, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.8229, 21.0189] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_thai_ha", "name": "Bai gui xe may Ga Thai Ha", "capacity": 150, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.8185, 21.0117] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_lang", "name": "Bai gui xe may Ga Lang", "capacity": 140, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.8147, 21.0038] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_thuong_dinh", "name": "Bai gui xe may Ga Thuong Dinh", "capacity": 200, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.8117, 20.9969] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_vanh_dai_3", "name": "Bai gui xe may Ga Vanh Dai 3", "capacity": 220, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.8031, 20.9901] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_phung_khoang", "name": "Bai gui xe may Ga Phung Khoang", "capacity": 160, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.7924, 20.9822] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_van_quan", "name": "Bai gui xe may Ga Van Quan", "capacity": 160, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.7834, 20.9756] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_ha_dong", "name": "Bai gui xe may Ga Ha Dong", "capacity": 240, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.7768, 20.9708] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_la_khe", "name": "Bai gui xe may Ga La Khe", "capacity": 180, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.7647, 20.9628] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_van_khe", "name": "Bai gui xe may Ga Van Khe", "capacity": 200, "feeVnd": 5000, "hub": "Metro 2A" },
+      "geometry": { "type": "Point", "coordinates": [105.7556, 20.9571] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_yen_nghia", "name": "Bai gui xe may Ga & Ben xe Yen Nghia", "capacity": 450, "feeVnd": 5000, "hub": "Metro 2A / Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.7478, 20.9519] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_nhon", "name": "Bai gui xe may Ga Nhon", "capacity": 400, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7366, 21.0537] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_minh_khai", "name": "Bai gui xe may Ga Minh Khai", "capacity": 180, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7445, 21.0499] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_phu_dien", "name": "Bai gui xe may Ga Phu Dien", "capacity": 200, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7548, 21.0457] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_cau_dien", "name": "Bai gui xe may Ga Cau Dien", "capacity": 200, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7647, 21.0419] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_le_duc_tho", "name": "Bai gui xe may Ga Le Duc Tho", "capacity": 180, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7746, 21.0385] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_dh_quoc_gia", "name": "Bai gui xe may Ga Dai hoc Quoc gia", "capacity": 260, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7834, 21.0369] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_chua_ha", "name": "Bai gui xe may Ga Chua Ha", "capacity": 180, "feeVnd": 5000, "hub": "Metro 3" },
+      "geometry": { "type": "Point", "coordinates": [105.7939, 21.0341] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_cau_giay", "name": "Bai gui xe may Hub & Ga Cau Giay", "capacity": 350, "feeVnd": 5000, "hub": "Metro 3 / Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.8033, 21.0298] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_kim_ma", "name": "Bai gui xe may Hub Kim Ma", "capacity": 220, "feeVnd": 5000, "hub": "BRT / Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.8152, 21.0315] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_long_bien", "name": "Bai gui xe may Diem trung chuyen Long Bien", "capacity": 300, "feeVnd": 5000, "hub": "Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.8504, 21.0419] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_my_dinh", "name": "Bai gui xe may Ben xe My Dinh", "capacity": 400, "feeVnd": 5000, "hub": "Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.7783, 21.0283] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_giap_bat", "name": "Bai gui xe may Ben xe Giap Bat", "capacity": 380, "feeVnd": 5000, "hub": "Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.8412, 20.9803] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_gia_lam", "name": "Bai gui xe may Ben xe Gia Lam", "capacity": 280, "feeVnd": 5000, "hub": "Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.8781, 21.0478] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": "pr_nuoc_ngam", "name": "Bai gui xe may Ben xe Nuoc Ngam", "capacity": 320, "feeVnd": 5000, "hub": "Hub" },
+      "geometry": { "type": "Point", "coordinates": [105.8421, 20.9647] }
+    }
+  ]
+}

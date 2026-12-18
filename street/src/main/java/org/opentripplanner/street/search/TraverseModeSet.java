@@ -23,6 +23,12 @@ public class TraverseModeSet implements Cloneable, Serializable {
 
   private static final int MODE_CAR = 4;
 
+  /**
+   * [Hanoi Phase 3] Bit mặt nạ dành riêng cho {@link TraverseMode#MOTORBIKE} trong bộ lọc
+   * liên kết đỉnh đường bộ ({@code VertexLinker}).
+   */
+  private static final int MODE_MOTORBIKE = 8;
+
   private static final int MODE_ALL = MODE_CAR | MODE_WALK | MODE_BICYCLE;
 
   private byte modes = 0;
@@ -79,6 +85,20 @@ public class TraverseModeSet implements Cloneable, Serializable {
       modes |= MODE_CAR;
     } else {
       modes &= ~MODE_CAR;
+    }
+  }
+
+  /** [Hanoi Phase 3] Kiểm tra tập chế độ có bật {@link TraverseMode#MOTORBIKE} hay không. */
+  public boolean getMotorbike() {
+    return (modes & MODE_MOTORBIKE) != 0;
+  }
+
+  /** [Hanoi Phase 3] Bật hoặc tắt {@link TraverseMode#MOTORBIKE} trong tập chế độ. */
+  public void setMotorbike(boolean motorbike) {
+    if (motorbike) {
+      modes |= MODE_MOTORBIKE;
+    } else {
+      modes &= ~MODE_MOTORBIKE;
     }
   }
 
@@ -147,6 +167,7 @@ public class TraverseModeSet implements Cloneable, Serializable {
       case BICYCLE, SCOOTER -> MODE_BICYCLE;
       case WALK -> MODE_WALK;
       case CAR -> MODE_CAR;
+      case MOTORBIKE -> MODE_MOTORBIKE;
       case FLEX -> 0;
     };
   }

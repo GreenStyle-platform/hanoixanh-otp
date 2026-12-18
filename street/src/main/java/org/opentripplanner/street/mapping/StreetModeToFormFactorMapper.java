@@ -23,6 +23,7 @@ public class StreetModeToFormFactorMapper {
         CAR_TO_PARK,
         CAR_PICKUP,
         CAR_HAILING,
+        MOTORBIKE_TO_PARK,
         CARPOOL,
         FLEXIBLE -> throw new IllegalStateException(
         "Cannot convert street mode %s to a form factor".formatted(streetMode)

@@ -23,6 +23,17 @@ import org.opentripplanner.utils.tostring.ToStringBuilder;
 public class VehicleParking implements Serializable {
 
   /**
+   * [Hanoi Phase 3] Nhãn chuẩn đánh dấu bãi giữ xe máy P&amp;R ({@code MOTORBIKE_TO_PARK}),
+   * tách biệt hoàn toàn khỏi bãi đỗ ô tô ({@code CAR_TO_PARK}) và bãi xe đạp ({@code BIKE_TO_PARK}).
+   */
+  public static final String MOTORBIKE_TAG = "MOTORBIKE";
+
+  /**
+   * [Hanoi Phase 3] Giá trị đánh dấu bãi giữ xe máy chưa khai báo biểu phí gửi xe tường minh.
+   */
+  public static final int UNSET_MOTORBIKE_FEE_VND = -1;
+
+  /**
    * The id of this vehicle parking, prefixed by the source(=feedId) so that it is unique.
    */
   private final FeedScopedId id;
@@ -87,6 +98,17 @@ public class VehicleParking implements Serializable {
   private final boolean wheelchairAccessibleCarPlaces;
 
   /**
+   * [Hanoi Phase 3] Bãi đỗ có chỗ giữ xe máy 2 bánh hay không (tách biệt khỏi {@code bicyclePlaces}).
+   */
+  private final boolean motorbikePlaces;
+
+  /**
+   * [Hanoi Phase 3] Biểu phí gửi xe máy theo VND (hoặc {@link #UNSET_MOTORBIKE_FEE_VND} nếu
+   * không khai báo) để tầng VoT quy đổi độc lập khỏi chi phí vật lý đường bộ.
+   */
+  private final int motorbikeFeeVnd;
+
+  /**
    * The capacity (maximum available spaces) of this vehicle parking.
    */
   private final VehicleParkingSpaces capacity;
@@ -118,6 +140,8 @@ public class VehicleParking implements Serializable {
     boolean bicyclePlaces,
     boolean carPlaces,
     boolean wheelchairAccessibleCarPlaces,
+    boolean motorbikePlaces,
+    int motorbikeFeeVnd,
     VehicleParkingSpaces capacity,
     VehicleParkingSpaces availability,
     VehicleParkingGroup vehicleParkingGroup
@@ -137,6 +161,8 @@ public class VehicleParking implements Serializable {
     this.bicyclePlaces = bicyclePlaces;
     this.carPlaces = carPlaces;
     this.wheelchairAccessibleCarPlaces = wheelchairAccessibleCarPlaces;
+    this.motorbikePlaces = motorbikePlaces;
+    this.motorbikeFeeVnd = motorbikeFeeVnd;
     this.capacity = capacity;
     this.availability = availability;
     this.vehicleParkingGroup = vehicleParkingGroup;
@@ -224,6 +250,14 @@ public class VehicleParking implements Serializable {
     switch (traverseMode) {
       case BICYCLE:
         return bicyclePlaces;
+      case MOTORBIKE:
+        if (!motorbikePlaces) {
+          return false;
+        }
+        if (availability != null && availability.getMotorbikeSpaces() != null) {
+          return availability.getMotorbikeSpaces() > 0;
+        }
+        return true;
       case CAR:
         if (wheelchairAccessible) {
           return wheelchairAccessibleCarPlaces;
@@ -235,16 +269,39 @@ public class VehicleParking implements Serializable {
     }
   }
 
+  /**
+   * [Hanoi Phase 3] Kiểm tra bãi đỗ có khu vực giữ xe máy riêng ({@code motorbikePlaces}) và
+   * còn chỗ trống thực tế hay không (tách biệt hoàn toàn khỏi {@code bicyclePlaces}).
+   */
+  public boolean hasMotorbikePlaces() {
+    if (!motorbikePlaces) {
+      return false;
+    }
+    if (availability != null && availability.getMotorbikeSpaces() != null) {
+      return availability.getMotorbikeSpaces() > 0;
+    }
+    return true;
+  }
+
+  /**
+   * [Hanoi Phase 3] Biểu phí gửi xe máy của bãi (VND), hoặc {@link #UNSET_MOTORBIKE_FEE_VND}.
+   */
+  public int getMotorbikeFeeVnd() {
+    return motorbikeFeeVnd;
+  }
+
   public boolean hasRealTimeDataForMode(
     TraverseMode traverseMode,
     boolean wheelchairAccessibleCarPlaces
   ) {
-    if (availability == null) {
+    // [Hanoi Phase 3] Bảo vệ thêm trường hợp traverseMode == null để tránh NullPointerException
+    if (availability == null || traverseMode == null) {
       return false;
     }
 
     return switch (traverseMode) {
       case BICYCLE -> availability.getBicycleSpaces() != null;
+      case MOTORBIKE -> availability.getMotorbikeSpaces() != null;
       case CAR -> {
         var places = wheelchairAccessibleCarPlaces
           ? availability.getWheelchairAccessibleCarSpaces()
@@ -280,6 +337,8 @@ public class VehicleParking implements Serializable {
       bicyclePlaces,
       carPlaces,
       wheelchairAccessibleCarPlaces,
+      motorbikePlaces,
+      motorbikeFeeVnd,
       capacity,
       entrances,
       vehicleParkingGroup
@@ -300,6 +359,8 @@ public class VehicleParking implements Serializable {
       bicyclePlaces == that.bicyclePlaces &&
       carPlaces == that.carPlaces &&
       wheelchairAccessibleCarPlaces == that.wheelchairAccessibleCarPlaces &&
+      motorbikePlaces == that.motorbikePlaces &&
+      motorbikeFeeVnd == that.motorbikeFeeVnd &&
       state == that.state &&
       Objects.equals(id, that.id) &&
       Objects.equals(name, that.name) &&
@@ -352,6 +413,8 @@ public class VehicleParking implements Serializable {
     private boolean bicyclePlaces;
     private boolean carPlaces;
     private boolean wheelchairAccessibleCarPlaces;
+    private boolean motorbikePlaces;
+    private int motorbikeFeeVnd = UNSET_MOTORBIKE_FEE_VND;
     private VehicleParkingSpaces capacity;
     private VehicleParkingSpaces availability;
     private VehicleParkingGroup vehicleParkingGroup;
@@ -431,6 +494,18 @@ public class VehicleParking implements Serializable {
       return this;
     }
 
+    /** [Hanoi Phase 3] Đánh dấu bãi đỗ có khu giữ xe máy P&amp;R riêng. */
+    public VehicleParkingBuilder motorbikePlaces(boolean motorbikePlaces) {
+      this.motorbikePlaces = motorbikePlaces;
+      return this;
+    }
+
+    /** [Hanoi Phase 3] Gán giá gửi xe máy (VND) của bãi P&amp;R. */
+    public VehicleParkingBuilder motorbikeFeeVnd(int motorbikeFeeVnd) {
+      this.motorbikeFeeVnd = motorbikeFeeVnd;
+      return this;
+    }
+
     public VehicleParkingBuilder capacity(VehicleParkingSpaces capacity) {
       this.capacity = capacity;
       return this;
@@ -465,6 +540,8 @@ public class VehicleParking implements Serializable {
         bicyclePlaces,
         carPlaces,
         wheelchairAccessibleCarPlaces,
+        motorbikePlaces,
+        motorbikeFeeVnd,
         capacity,
         availability,
         vehicleParkingGroup

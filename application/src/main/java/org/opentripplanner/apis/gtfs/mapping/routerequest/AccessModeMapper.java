@@ -18,6 +18,8 @@ public class AccessModeMapper {
       case CAR_PARKING -> StreetMode.CAR_TO_PARK;
       case CAR_DROP_OFF -> StreetMode.CAR_PICKUP;
       case FLEX -> StreetMode.FLEXIBLE;
+      // [Hanoi Phase 3] Ánh xạ chế độ xe máy gửi bãi từ GTFS API sang StreetMode nội bộ
+      case MOTORBIKE_PARKING -> StreetMode.MOTORBIKE_TO_PARK;
       case SCOOTER_RENTAL -> StreetMode.SCOOTER_RENTAL;
       case WALK -> StreetMode.WALK;
     };
@@ -33,8 +35,14 @@ public class AccessModeMapper {
       case CAR_TO_PARK -> GraphQLTypes.GraphQLPlanAccessMode.CAR_PARKING;
       case CAR_PICKUP -> GraphQLTypes.GraphQLPlanAccessMode.CAR_DROP_OFF;
       case FLEXIBLE -> GraphQLTypes.GraphQLPlanAccessMode.FLEX;
+      // [Hanoi Phase 3] Ánh xạ ngược StreetMode.MOTORBIKE_TO_PARK sang API enum MOTORBIKE_PARKING
+      case MOTORBIKE_TO_PARK -> GraphQLTypes.GraphQLPlanAccessMode.MOTORBIKE_PARKING;
       case SCOOTER_RENTAL -> GraphQLTypes.GraphQLPlanAccessMode.SCOOTER_RENTAL;
-      case WALK, CAR_HAILING, CARPOOL, NOT_SET -> GraphQLTypes.GraphQLPlanAccessMode.WALK;
+      case
+        WALK,
+        CAR_HAILING,
+        CARPOOL,
+        NOT_SET -> GraphQLTypes.GraphQLPlanAccessMode.WALK;
     };
   }
 }

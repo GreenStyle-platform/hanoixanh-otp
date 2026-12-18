@@ -92,6 +92,10 @@ public class VertexCreationService {
     boolean onlyCarAvailable = streetMode == StreetMode.CAR;
     if (onlyCarAvailable || parkAndRideDepart) {
       nonTransitMode = TraverseMode.CAR;
+    } else if (streetMode == StreetMode.MOTORBIKE_TO_PARK && type == LocationType.FROM) {
+      // [Hanoi Phase 3] Dùng đúng thực thể TraverseMode.MOTORBIKE để VertexLinker chỉ nối điểm
+      // xuất phát với các cạnh thỏa mãn canTraverseMotorbikeWithoutBarriers() (tránh cycleway bit 12).
+      nonTransitMode = TraverseMode.MOTORBIKE;
     }
     return nonTransitMode;
   }

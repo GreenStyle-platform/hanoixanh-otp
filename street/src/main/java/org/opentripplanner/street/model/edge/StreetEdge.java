@@ -52,6 +52,22 @@ public class StreetEdge
    */
   private static final double FOOTBRIDGE_STAIRS_MAX_TIME_FACTOR = 1.8;
 
+  /**
+   * [Hanoi Phase 3] Ngưỡng tốc độ ô tô (m/s, tương đương ~23.4 km/h) phân biệt đường trục chính
+   * với ngõ/đường dân sinh nội bộ khi tính tốc độ xe máy Hà Nội.
+   */
+  private static final float MOTORBIKE_ARTERIAL_CAR_SPEED_THRESHOLD_MPS = 6.5f;
+  /** [Hanoi Phase 3] Tốc độ tối đa xe máy trên trục chính (~32 km/h). */
+  private static final double MOTORBIKE_ARTERIAL_MAX_SPEED_MPS = 8.9;
+  /** [Hanoi Phase 3] Tốc độ tối thiểu xe máy trên trục chính (~26 km/h). */
+  private static final double MOTORBIKE_ARTERIAL_MIN_SPEED_MPS = 7.2;
+  /** [Hanoi Phase 3] Tốc độ tối đa xe máy trong ngõ hẹp/đường nội bộ (~20 km/h). */
+  private static final double MOTORBIKE_LOCAL_MAX_SPEED_MPS = 5.6;
+  /** [Hanoi Phase 3] Tốc độ tối thiểu xe máy trong ngõ hẹp/đường nội bộ (~16.2 km/h). */
+  private static final double MOTORBIKE_LOCAL_MIN_SPEED_MPS = 4.5;
+  /** [Hanoi Phase 3] Hệ số linh hoạt của xe 2 bánh so với ô tô cùng đoạn đường. */
+  private static final double MOTORBIKE_CAR_SPEED_MULTIPLIER = 1.15;
+
   /** If you have more than 16 flags, increase flags to short or int */
   static final int BACK_FLAG_INDEX = 0;
   static final int ROUNDABOUT_FLAG_INDEX = 1;
@@ -72,6 +88,13 @@ public class StreetEdge
    * để đánh dấu cầu thang của cầu vượt bộ hành, hầm đi bộ hoặc ga Metro/BRT.
    */
   static final int TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX = 11;
+  /**
+   * [Hanoi Phase 3] Cấp phát bit 12 còn trống trong {@code short flags} (0 byte RAM tăng thêm)
+   * để đánh dấu cạnh cấm xe máy có động cơ ({@code motorroad=yes}, {@code motorcycle=no},
+   * {@code highway=footway}, phố đi bộ...), tách biệt quyền xe máy với xe đạp mà không phá
+   * bitmask 3-bit của {@code StreetTraversalPermission}.
+   */
+  static final int MOTORBIKE_DISALLOWED_FLAG_INDEX = 12;
 
   private StreetEdgeCostExtension costExtension;
 
@@ -153,7 +176,24 @@ public class StreetEdge
    * only blocked from one way.
    */
   public boolean canTraverse(TraverseModeSet modes) {
+    if (modes.getMotorbike() && canTraverseMotorbikeWithoutBarriers()) {
+      return true;
+    }
     return getPermission().allows(modes);
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra quyền đi của xe máy trên cạnh (chưa xét barrier) dùng khi
+   * {@code VertexLinker} chọn cạnh để gắn điểm xuất phát của {@link TraverseMode#MOTORBIKE}.
+   */
+  public boolean canTraverseMotorbikeWithoutBarriers() {
+    if (isMotorbikeDisallowed() || isStairs()) {
+      return false;
+    }
+    return (
+      getPermission().allows(StreetTraversalPermission.BICYCLE) ||
+      getPermission().allows(StreetTraversalPermission.CAR)
+    );
   }
 
   /**
@@ -168,6 +208,9 @@ public class StreetEdge
    * It is used in {@link #canTraverse(TraverseMode)}
    */
   public boolean canTraverse(TraverseMode mode) {
+    if (mode == TraverseMode.MOTORBIKE) {
+      return canTraverseMotorbike();
+    }
     StreetTraversalPermission permission = getPermission();
     if (fromv instanceof BarrierVertex bv) {
       permission = permission.intersection(bv.getBarrierPermissions());
@@ -177,6 +220,32 @@ public class StreetEdge
     }
 
     return permission.allows(mode);
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra cạnh có cho phép xe máy 2 bánh có động cơ lưu thông hay không:
+   * <ul>
+   *   <li>Chặn nếu bit 12 ({@link #isMotorbikeDisallowed()}) được bật hoặc cạnh là cầu thang.</li>
+   *   <li>Chặn nếu barrier tại đầu/cuối cạnh không cho cả xe đạp lẫn ô tô đi qua.</li>
+   *   <li>Cho phép đi qua ngõ hẹp ({@code PEDESTRIAN_AND_BICYCLE}), Cầu Long Biên, và cả cầu vượt
+   *   nhẹ cho xe cơ giới ({@code CAR}) miễn là bit 12 không cấm xe máy.</li>
+   * </ul>
+   */
+  public boolean canTraverseMotorbike() {
+    if (isMotorbikeDisallowed() || isStairs()) {
+      return false;
+    }
+    StreetTraversalPermission effectivePermission = getPermission();
+    if (fromv instanceof BarrierVertex bv) {
+      effectivePermission = effectivePermission.intersection(bv.getBarrierPermissions());
+    }
+    if (tov instanceof BarrierVertex bv) {
+      effectivePermission = effectivePermission.intersection(bv.getBarrierPermissions());
+    }
+    return (
+      effectivePermission.allows(StreetTraversalPermission.BICYCLE) ||
+      effectivePermission.allows(StreetTraversalPermission.CAR)
+    );
   }
 
   public void setElevationExtension(StreetElevationExtension streetElevationExtension) {
@@ -203,7 +272,7 @@ public class StreetEdge
     return switch (traverseMode) {
       case WALK -> isWalkNoThruTraffic();
       case BICYCLE, SCOOTER -> isBicycleNoThruTraffic();
-      case CAR, FLEX -> isMotorVehicleNoThruTraffic();
+      case CAR, MOTORBIKE, FLEX -> isMotorVehicleNoThruTraffic();
     };
   }
 
@@ -224,6 +293,9 @@ public class StreetEdge
       case BICYCLE -> Math.min(preferences.bike().speed(), getCyclingSpeedLimit());
       case CAR -> getCarSpeed();
       case SCOOTER -> Math.min(preferences.scooter().speed(), getCyclingSpeedLimit());
+      // [Hanoi Phase 3] Thực thể xe máy áp dụng hồ sơ tốc độ thực tế Hà Nội (26-32 km/h trục chính,
+      // 16.2-20 km/h trong ngõ hẹp).
+      case MOTORBIKE -> calculateMotorbikeSpeed();
       case FLEX -> throw new IllegalArgumentException("getSpeed(): Invalid mode " + traverseMode);
     };
 
@@ -236,6 +308,23 @@ public class StreetEdge
       return speed / stairsTimeFactor;
     }
     return speed;
+  }
+
+  /**
+   * [Hanoi Phase 3] Tính tốc độ thực tế (m/s) của xe máy 2 bánh tại Hà Nội theo cấp đường:
+   * đường trục chính đạt 26–32 km/h, ngõ hẹp/đường nội bộ đạt 16.2–20 km/h.
+   */
+  public double calculateMotorbikeSpeed() {
+    if (carSpeed >= MOTORBIKE_ARTERIAL_CAR_SPEED_THRESHOLD_MPS) {
+      return Math.min(
+        MOTORBIKE_ARTERIAL_MAX_SPEED_MPS,
+        Math.max(MOTORBIKE_ARTERIAL_MIN_SPEED_MPS, carSpeed * MOTORBIKE_CAR_SPEED_MULTIPLIER)
+      );
+    }
+    return Math.min(
+      MOTORBIKE_LOCAL_MAX_SPEED_MPS,
+      Math.max(MOTORBIKE_LOCAL_MIN_SPEED_MPS, carSpeed * MOTORBIKE_CAR_SPEED_MULTIPLIER)
+    );
   }
 
   /**
@@ -523,6 +612,13 @@ public class StreetEdge
    */
   public boolean isTransitOrFootbridgeStairs() {
     return BitSetUtils.get(flags, TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX);
+  }
+
+  /**
+   * [Hanoi Phase 3] Kiểm tra cạnh có bị cấm xe máy có động cơ hay không (bit 12 của {@code flags}).
+   */
+  public boolean isMotorbikeDisallowed() {
+    return BitSetUtils.get(flags, MOTORBIKE_DISALLOWED_FLAG_INDEX);
   }
 
   /**
@@ -840,6 +936,7 @@ public class StreetEdge
 
     var traversalCosts = switch (traverseMode) {
       case BICYCLE, SCOOTER -> bicycleOrScooterTraversalCost(request, traverseMode, speed, s0);
+      case MOTORBIKE -> motorbikeTraversalCosts(request, speed);
       case WALK -> walkingTraversalCosts(
         request,
         traverseMode,
@@ -912,6 +1009,7 @@ public class StreetEdge
         case BICYCLE -> request.bike().reluctance();
         case SCOOTER -> request.scooter().reluctance();
         case CAR -> request.car().reluctance();
+        case MOTORBIKE -> request.motorbike().reluctance();
         case FLEX -> 1;
       };
       time_ms += (long) Math.ceil(1000.0 * turnDuration);
@@ -948,6 +1046,16 @@ public class StreetEdge
         isStairs(),
         isTransitOrFootbridgeStairs()
       );
+    return new TraversalCosts(time, weight);
+  }
+
+  /**
+   * [Hanoi Phase 3] Tính thời gian và trọng số di chuyển cho thực thể xe máy: chạy theo chiều dài
+   * phẳng (không suy giảm độ dốc cơ học như xe đạp) và dùng {@code motorbike().reluctance()}.
+   */
+  private TraversalCosts motorbikeTraversalCosts(StreetSearchRequest req, double speed) {
+    double time = getDistanceMeters() / speed;
+    double weight = time * req.motorbike().reluctance();
     return new TraversalCosts(time, weight);
   }
 

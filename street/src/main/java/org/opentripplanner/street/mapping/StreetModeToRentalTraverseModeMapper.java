@@ -22,6 +22,7 @@ public class StreetModeToRentalTraverseModeMapper {
         CAR_TO_PARK,
         CAR_PICKUP,
         CAR_HAILING,
+        MOTORBIKE_TO_PARK,
         CARPOOL,
         FLEXIBLE -> throw new IllegalArgumentException("%s is not a rental mode.".formatted(mode));
     };

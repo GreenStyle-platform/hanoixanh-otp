@@ -288,13 +288,28 @@ class ParkingProcessor {
     I18NString creativeName,
     List<VehicleParking.VehicleParkingEntranceCreator> entrances
   ) {
-    OptionalInt bicycleCapacity, carCapacity, wheelchairAccessibleCarCapacity;
+    boolean isPureMotorbikeParking = entity.isTag("amenity", "motorcycle_parking");
+    boolean isMotorbikeParking =
+      isPureMotorbikeParking ||
+      entity.isTagTrue("motorcycle") ||
+      entity.isTag("motorcycle", "designated");
+
+    OptionalInt bicycleCapacity, motorbikeCapacity, carCapacity, wheelchairAccessibleCarCapacity;
     if (isCarParkAndRide) {
       carCapacity = parseCapacity(entity);
       bicycleCapacity = parseCapacity(entity, "capacity:bike");
+      motorbikeCapacity = parseCapacity(entity, "capacity:motorcycle");
       wheelchairAccessibleCarCapacity = parseCapacity(entity, "capacity:disabled");
+    } else if (isPureMotorbikeParking) {
+      // [Hanoi Phase 3] Bãi amenity=motorcycle_parking thuần túy lưu capacity vào motorbikeCapacity
+      // thay vì ghi lẫn sang bicycleCapacity.
+      motorbikeCapacity = parseCapacity(entity);
+      bicycleCapacity = parseCapacity(entity, "capacity:bike");
+      carCapacity = OptionalInt.empty();
+      wheelchairAccessibleCarCapacity = OptionalInt.empty();
     } else {
       bicycleCapacity = parseCapacity(entity);
+      motorbikeCapacity = parseCapacity(entity, "capacity:motorcycle");
       carCapacity = OptionalInt.empty();
       wheelchairAccessibleCarCapacity = OptionalInt.empty();
     }
@@ -302,11 +317,13 @@ class ParkingProcessor {
     VehicleParkingSpaces vehicleParkingSpaces = null;
     if (
       bicycleCapacity.isPresent() ||
+      motorbikeCapacity.isPresent() ||
       carCapacity.isPresent() ||
       wheelchairAccessibleCarCapacity.isPresent()
     ) {
       vehicleParkingSpaces = VehicleParkingSpaces.of()
         .bicycleSpaces(bicycleCapacity.isPresent() ? bicycleCapacity.getAsInt() : null)
+        .motorbikeSpaces(motorbikeCapacity.isPresent() ? motorbikeCapacity.getAsInt() : null)
         .carSpaces(carCapacity.isPresent() ? carCapacity.getAsInt() : null)
         .wheelchairAccessibleCarSpaces(
           wheelchairAccessibleCarCapacity.isPresent()
@@ -316,7 +333,10 @@ class ParkingProcessor {
         .build();
     }
 
-    var bicyclePlaces = !isCarParkAndRide || bicycleCapacity.orElse(0) > 0;
+    var bicyclePlaces = isPureMotorbikeParking
+      ? (entity.isTagTrue("bicycle") || bicycleCapacity.orElse(0) > 0)
+      : (!isCarParkAndRide || bicycleCapacity.orElse(0) > 0);
+    var motorbikePlaces = isMotorbikeParking;
     var carPlaces =
       (isCarParkAndRide && wheelchairAccessibleCarCapacity.isEmpty() && carCapacity.isEmpty()) ||
       carCapacity.orElse(0) > 0;
@@ -331,7 +351,18 @@ class ParkingProcessor {
 
     var tags = new ArrayList<String>();
 
-    tags.add(isCarParkAndRide ? "osm:amenity=parking" : "osm:amenity=bicycle_parking");
+    tags.add(
+      isCarParkAndRide
+        ? "osm:amenity=parking"
+        : isPureMotorbikeParking
+          ? "osm:amenity=motorcycle_parking"
+          : "osm:amenity=bicycle_parking"
+    );
+
+    // [Hanoi Phase 3] Tự động gắn thêm tag MOTORBIKE nếu bãi đỗ OSM có chỗ cho xe máy.
+    if (isMotorbikeParking) {
+      tags.add(VehicleParking.MOTORBIKE_TAG);
+    }
 
     if (entity.isTagTrue("fee")) {
       tags.add("osm:fee");
@@ -354,6 +385,7 @@ class ParkingProcessor {
       .detailsUrl(entity.getTag("website"))
       .openingHoursCalendar(openingHours)
       .bicyclePlaces(bicyclePlaces)
+      .motorbikePlaces(motorbikePlaces)
       .carPlaces(carPlaces)
       .wheelchairAccessibleCarPlaces(wheelchairAccessibleCarPlaces)
       .capacity(vehicleParkingSpaces)

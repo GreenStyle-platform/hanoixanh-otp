@@ -139,10 +139,17 @@ public class LinkingContextFactory {
     if (from == null) {
       return Set.of();
     }
-    var modes =
-      request.accessMode() != StreetMode.NOT_SET
-        ? EnumSet.of(request.accessMode())
-        : EnumSet.noneOf(StreetMode.class);
+    var modes = EnumSet.noneOf(StreetMode.class);
+    // [Hanoi Phase 3] Nạp toàn bộ tập accessModes để link được đồng thời WALK và
+    // MOTORBIKE_TO_PARK tại điểm xuất phát.
+    for (StreetMode m : request.accessModes()) {
+      if (m != StreetMode.NOT_SET) {
+        modes.add(m);
+      }
+    }
+    if (modes.isEmpty() && request.accessMode() != StreetMode.NOT_SET) {
+      modes.add(request.accessMode());
+    }
     if (request.directMode() != StreetMode.NOT_SET) {
       modes.add(request.directMode());
     }
@@ -157,10 +164,16 @@ public class LinkingContextFactory {
     if (to == null) {
       return Set.of();
     }
-    var modes =
-      request.egressMode() != StreetMode.NOT_SET
-        ? EnumSet.of(request.egressMode())
-        : EnumSet.noneOf(StreetMode.class);
+    var modes = EnumSet.noneOf(StreetMode.class);
+    // [Hanoi Phase 3] Nạp toàn bộ tập egressModes để link được điểm đích cho Multi-Mode Union.
+    for (StreetMode m : request.egressModes()) {
+      if (m != StreetMode.NOT_SET) {
+        modes.add(m);
+      }
+    }
+    if (modes.isEmpty() && request.egressMode() != StreetMode.NOT_SET) {
+      modes.add(request.egressMode());
+    }
     if (request.directMode() != StreetMode.NOT_SET) {
       modes.add(request.directMode());
     }

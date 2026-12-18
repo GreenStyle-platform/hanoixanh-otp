@@ -44,6 +44,8 @@ public class StreetSearchRequest implements AStarRequest {
   private final BikeRequest bike;
   private final ScooterRequest scooter;
   private final CarRequest car;
+  /** [Hanoi Phase 3] Tham số định tuyến &amp; gửi xe riêng cho thực thể xe máy 2 bánh. */
+  private final MotorbikeRequest motorbike;
   private final WheelchairRequest wheelchairRequest;
   private final ElevatorRequest elevator;
   private final IntersectionTraversalCalculator intersectionTraversalCalculator;
@@ -76,6 +78,7 @@ public class StreetSearchRequest implements AStarRequest {
     this.bike = BikeRequest.DEFAULT;
     this.scooter = ScooterRequest.DEFAULT;
     this.car = CarRequest.DEFAULT;
+    this.motorbike = MotorbikeRequest.DEFAULT;
     this.wheelchairRequest = WheelchairRequest.DEFAULT;
     this.elevator = ElevatorRequest.DEFAULT;
     this.rentalPeriod = null;
@@ -98,6 +101,7 @@ public class StreetSearchRequest implements AStarRequest {
     this.bike = requireNonNull(builder.bike);
     this.scooter = requireNonNull(builder.scooter);
     this.car = requireNonNull(builder.car);
+    this.motorbike = requireNonNull(builder.motorbike);
     this.wheelchairRequest = requireNonNull(builder.wheelchair);
     this.elevator = requireNonNull(builder.elevator);
     this.rentalPeriod = builder.rentalPeriod;
@@ -233,6 +237,11 @@ public class StreetSearchRequest implements AStarRequest {
     return scooter;
   }
 
+  /** [Hanoi Phase 3] Trả về cấu hình đường bộ &amp; bãi đỗ của thực thể xe máy. */
+  public MotorbikeRequest motorbike() {
+    return motorbike;
+  }
+
   public double turnReluctance() {
     return turnReluctance;
   }
@@ -250,7 +259,7 @@ public class StreetSearchRequest implements AStarRequest {
       case BICYCLE -> bike.rental();
       case SCOOTER -> scooter.rental();
       case CAR -> car.rental();
-      case WALK, FLEX -> throw new IllegalArgumentException();
+      case WALK, MOTORBIKE, FLEX -> throw new IllegalArgumentException();
     };
   }
 
@@ -268,6 +277,7 @@ public class StreetSearchRequest implements AStarRequest {
         CAR_TO_PARK,
         CAR_PICKUP,
         CAR_HAILING,
+        MOTORBIKE_TO_PARK,
         CARPOOL,
         FLEXIBLE -> null;
     };
@@ -278,10 +288,14 @@ public class StreetSearchRequest implements AStarRequest {
   }
 
   /**
-   * Get parking preferences for the traverse mode. Note, only car and bike are supported.
+   * Get parking preferences for the traverse mode.
    */
   public ParkingRequest parking(TraverseMode mode) {
-    return mode == TraverseMode.CAR ? car.parking() : bike.parking();
+    return switch (mode) {
+      case CAR -> car.parking();
+      case MOTORBIKE -> motorbike.parking();
+      default -> bike.parking();
+    };
   }
 
   public double electricAssistSlopeSensitivity(TraverseMode mode) {

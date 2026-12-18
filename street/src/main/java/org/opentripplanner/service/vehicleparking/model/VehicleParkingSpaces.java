@@ -24,14 +24,29 @@ public class VehicleParkingSpaces implements Serializable {
    */
   private final Integer wheelchairAccessibleCarSpaces;
 
+  /**
+   * [Hanoi Phase 3] Số chỗ đỗ dành riêng cho xe máy tại bãi giữ xe P&amp;R (tách khỏi xe đạp).
+   */
+  private final Integer motorbikeSpaces;
+
   VehicleParkingSpaces(
     Integer bicycleSpaces,
     Integer carSpaces,
     Integer wheelchairAccessibleCarSpaces
   ) {
+    this(bicycleSpaces, carSpaces, wheelchairAccessibleCarSpaces, null);
+  }
+
+  VehicleParkingSpaces(
+    Integer bicycleSpaces,
+    Integer carSpaces,
+    Integer wheelchairAccessibleCarSpaces,
+    Integer motorbikeSpaces
+  ) {
     this.bicycleSpaces = bicycleSpaces;
     this.carSpaces = carSpaces;
     this.wheelchairAccessibleCarSpaces = wheelchairAccessibleCarSpaces;
+    this.motorbikeSpaces = motorbikeSpaces;
   }
 
   public static VehicleParkingSpacesBuilder of() {
@@ -50,9 +65,14 @@ public class VehicleParkingSpaces implements Serializable {
     return wheelchairAccessibleCarSpaces;
   }
 
+  /** [Hanoi Phase 3] Trả về số chỗ gửi xe máy riêng của bãi đỗ ({@code null} nếu không rõ). */
+  public Integer getMotorbikeSpaces() {
+    return motorbikeSpaces;
+  }
+
   @Override
   public int hashCode() {
-    return Objects.hash(bicycleSpaces, carSpaces, wheelchairAccessibleCarSpaces);
+    return Objects.hash(bicycleSpaces, carSpaces, wheelchairAccessibleCarSpaces, motorbikeSpaces);
   }
 
   @Override
@@ -67,7 +87,8 @@ public class VehicleParkingSpaces implements Serializable {
     return (
       Objects.equals(bicycleSpaces, that.bicycleSpaces) &&
       Objects.equals(carSpaces, that.carSpaces) &&
-      Objects.equals(wheelchairAccessibleCarSpaces, that.wheelchairAccessibleCarSpaces)
+      Objects.equals(wheelchairAccessibleCarSpaces, that.wheelchairAccessibleCarSpaces) &&
+      Objects.equals(motorbikeSpaces, that.motorbikeSpaces)
     );
   }
 
@@ -77,6 +98,7 @@ public class VehicleParkingSpaces implements Serializable {
       .addNum("carSpaces", carSpaces)
       .addNum("wheelchairAccessibleCarSpaces", wheelchairAccessibleCarSpaces)
       .addNum("bicycleSpaces", bicycleSpaces)
+      .addNum("motorbikeSpaces", motorbikeSpaces)
       .toString();
   }
 
@@ -85,6 +107,7 @@ public class VehicleParkingSpaces implements Serializable {
     private Integer bicycleSpaces;
     private Integer carSpaces;
     private Integer wheelchairAccessibleCarSpaces;
+    private Integer motorbikeSpaces;
 
     VehicleParkingSpacesBuilder() {}
 
@@ -105,8 +128,19 @@ public class VehicleParkingSpaces implements Serializable {
       return this;
     }
 
+    /** [Hanoi Phase 3] Gán số chỗ giữ xe máy cho bãi đỗ P&amp;R. */
+    public VehicleParkingSpacesBuilder motorbikeSpaces(Integer motorbikeSpaces) {
+      this.motorbikeSpaces = motorbikeSpaces;
+      return this;
+    }
+
     public VehicleParkingSpaces build() {
-      return new VehicleParkingSpaces(bicycleSpaces, carSpaces, wheelchairAccessibleCarSpaces);
+      return new VehicleParkingSpaces(
+        bicycleSpaces,
+        carSpaces,
+        wheelchairAccessibleCarSpaces,
+        motorbikeSpaces
+      );
     }
   }
 }

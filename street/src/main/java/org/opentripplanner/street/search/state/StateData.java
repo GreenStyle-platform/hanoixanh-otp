@@ -93,6 +93,9 @@ public class StateData implements Cloneable {
       case BIKE, BIKE_TO_PARK -> TraverseMode.BICYCLE;
       // when driving (not car rental) you start in your own car or your driver's car
       case CAR, CAR_TO_PARK, CAR_PICKUP, CAR_HAILING -> TraverseMode.CAR;
+      // [Hanoi Phase 3] Xe máy cá nhân (MOTORBIKE_TO_PARK) khởi tạo trực tiếp bằng
+      // thực thể TraverseMode.MOTORBIKE tách biệt khỏi SCOOTER.
+      case MOTORBIKE_TO_PARK -> TraverseMode.MOTORBIKE;
     };
   }
 
@@ -120,7 +123,16 @@ public class StateData implements Cloneable {
     );
 
     var baseCaseDatas = switch (request.mode()) {
-      case WALK, BIKE, BIKE_TO_PARK, CAR, CAR_TO_PARK, FLEXIBLE, CARPOOL, NOT_SET -> stateDatas;
+      case
+        WALK,
+        BIKE,
+        BIKE_TO_PARK,
+        CAR,
+        CAR_TO_PARK,
+        MOTORBIKE_TO_PARK,
+        FLEXIBLE,
+        CARPOOL,
+        NOT_SET -> stateDatas;
       case CAR_PICKUP, CAR_HAILING -> stateDatas
         .stream()
         .filter(d -> d.carPickupState == CarPickupState.IN_CAR)
@@ -212,11 +224,15 @@ public class StateData implements Cloneable {
     else if (requestMode.includesParking()) {
       var parkAndRideStateData = proto.clone();
       parkAndRideStateData.vehicleParked = arriveBy;
+      // [Hanoi Phase 3] Chiều đi từ nhà (departAt) bắt đầu bằng thực thể xe máy (MOTORBIKE),
+      // xe đạp hoặc ô tô; chiều ngược (arriveBy) bắt đầu từ ga ở trạng thái đã gửi xe (WALK).
       parkAndRideStateData.currentMode = parkAndRideStateData.vehicleParked
         ? TraverseMode.WALK
-        : requestMode.includesBiking()
-          ? TraverseMode.BICYCLE
-          : TraverseMode.CAR;
+        : requestMode.includesMotorbike()
+          ? TraverseMode.MOTORBIKE
+          : requestMode.includesBiking()
+            ? TraverseMode.BICYCLE
+            : TraverseMode.CAR;
       res.add(parkAndRideStateData);
     } else {
       res.add(proto.clone());

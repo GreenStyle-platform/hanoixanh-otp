@@ -87,10 +87,11 @@ public class StreetModeMapper {
    * TODO this doesn't support multiple street modes yet
    */
   public static void validateStreetModes(JourneyRequest journey) {
-    Set<StreetMode> modes = new HashSet();
-    modes.add(journey.access().mode());
-    modes.add(journey.egress().mode());
-    modes.add(journey.transfer().mode());
+    Set<StreetMode> modes = new HashSet<>();
+    // [Hanoi Phase 3] Thu thập toàn bộ tập modes thay vì chỉ 1 primary mode
+    modes.addAll(journey.access().modes());
+    modes.addAll(journey.egress().modes());
+    modes.addAll(journey.transfer().modes());
     if (modes.contains(StreetMode.BIKE) && modes.size() != 1) {
       throw new InvalidInputException(
         "If BICYCLE is used for access, egress or transfer, then it should be used for all."

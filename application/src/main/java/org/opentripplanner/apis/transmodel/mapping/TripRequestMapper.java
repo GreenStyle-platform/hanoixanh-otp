@@ -13,6 +13,8 @@ import org.opentripplanner.apis.transmodel.support.DataFetcherDecorator;
 import org.opentripplanner.apis.transmodel.support.GqlUtil;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.api.request.RouteRequestBuilder;
+import org.opentripplanner.routing.api.request.request.StreetRequest;
+import org.opentripplanner.street.model.StreetMode;
 
 public class TripRequestMapper {
 
@@ -100,9 +102,19 @@ public class TripRequestMapper {
       });
 
       if (GqlUtil.hasArgument(environment, "modes")) {
-        journeyBuilder.withModes(
-          RequestStreetModesMapper.mapRequestStreetModes(environment.getArgument("modes"))
-        );
+        Map<String, ?> modesInput = environment.getArgument("modes");
+        journeyBuilder.withModes(RequestStreetModesMapper.mapRequestStreetModes(modesInput));
+        // [Hanoi Phase 3] Áp dụng hợp nhất đa phương thức chặng đầu khi người dùng truyền accessModes
+        List<StreetMode> accessModes = RequestStreetModesMapper.mapAccessModes(modesInput);
+        if (!accessModes.isEmpty()) {
+          journeyBuilder.withAccess(StreetRequest.ofModes(accessModes));
+          if (
+            accessModes.size() == 1 &&
+            (accessModes.getFirst() == StreetMode.BIKE || accessModes.getFirst() == StreetMode.CAR)
+          ) {
+            journeyBuilder.withTransfer(new StreetRequest(accessModes.getFirst()));
+          }
+        }
       }
     });
 

@@ -17,6 +17,8 @@ public class DirectModeMapper {
       case CAR_RENTAL -> StreetMode.CAR_RENTAL;
       case CAR_PARKING -> StreetMode.CAR_TO_PARK;
       case FLEX -> StreetMode.FLEXIBLE;
+      // [Hanoi Phase 3] Hỗ trợ direct mode xe máy gửi bãi
+      case MOTORBIKE_PARKING -> StreetMode.MOTORBIKE_TO_PARK;
       case SCOOTER_RENTAL -> StreetMode.SCOOTER_RENTAL;
       case WALK -> StreetMode.WALK;
     };
@@ -31,6 +33,7 @@ public class DirectModeMapper {
       case CAR_RENTAL -> GraphQLTypes.GraphQLPlanDirectMode.CAR_RENTAL;
       case CAR_TO_PARK -> GraphQLTypes.GraphQLPlanDirectMode.CAR_PARKING;
       case FLEXIBLE -> GraphQLTypes.GraphQLPlanDirectMode.FLEX;
+      case MOTORBIKE_TO_PARK -> GraphQLTypes.GraphQLPlanDirectMode.MOTORBIKE_PARKING;
       case SCOOTER_RENTAL -> GraphQLTypes.GraphQLPlanDirectMode.SCOOTER_RENTAL;
       case
         WALK,

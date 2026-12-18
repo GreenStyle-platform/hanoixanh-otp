@@ -17,7 +17,9 @@ public class LinkingContextRequestMapper {
       .withTo(request.to())
       .withViaLocationsWithCoordinates(request.listViaLocationsWithCoordinates())
       .withAccessMode(request.journey().access().mode())
+      .withAccessModes(request.journey().access().modes())
       .withEgressMode(request.journey().egress().mode())
+      .withEgressModes(request.journey().egress().modes())
       .withDirectMode(directMode)
       .withTransferMode(request.journey().transfer().mode())
       .build();

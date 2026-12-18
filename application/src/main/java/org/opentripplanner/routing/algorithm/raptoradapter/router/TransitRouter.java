@@ -316,8 +316,14 @@ public class TransitRouter {
       request.preferences().street().accessEgress().penalty()
     );
 
-    var accessListWithPenalty = penaltyDecorator.decorateAccess(accessList);
-    var egressListWithPenalty = penaltyDecorator.decorateEgress(egressList);
+    // [Hanoi Phase 3] Khi chạy Multi-Mode Union, penalty và VoT đã được áp riêng cho từng mode
+    // bên trong AccessEgressFetcher; chỉ gọi AccessEgressPenaltyDecorator ở chế độ đơn phương thức.
+    var accessListWithPenalty = request.journey().access().isMultiMode()
+      ? accessList
+      : penaltyDecorator.decorateAccess(accessList);
+    var egressListWithPenalty = request.journey().egress().isMultiMode()
+      ? egressList
+      : penaltyDecorator.decorateEgress(egressList);
 
     return new AccessEgresses(accessListWithPenalty, egressListWithPenalty);
   }

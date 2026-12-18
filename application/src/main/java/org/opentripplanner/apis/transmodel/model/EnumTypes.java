@@ -200,6 +200,8 @@ public class EnumTypes {
     .value("foot", TraverseMode.WALK)
     .value("car", TraverseMode.CAR)
     .value("scooter", TraverseMode.SCOOTER)
+    // [Hanoi Phase 3] Thêm thực thể xe máy riêng biệt để API/Debug UI nhận diện leg xe máy
+    .value("motorbike", TraverseMode.MOTORBIKE)
     .value("carpool", TransitMode.CARPOOL)
     .build();
 
@@ -431,6 +433,13 @@ public class EnumTypes {
       StreetMode.BIKE_TO_PARK,
       "Bike to a bike parking area, " +
         "then walk the rest of the way. Direct mode and access mode only."
+    )
+    // [Hanoi Phase 3] Thêm chế độ đi xe máy tới bãi gửi xe rồi đi bộ vào ga
+    .value(
+      "motorbike_park",
+      StreetMode.MOTORBIKE_TO_PARK,
+      "Start on a motorbike, ride to a motorbike parking area, " +
+        "and walk the rest of the way. Direct mode and access mode only."
     )
     .value(
       "bike_rental",

@@ -1,9 +1,11 @@
 package org.opentripplanner.street.linking;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -206,18 +208,49 @@ public class VertexLinker {
       // Expanding-envelope search: try each radius step (smallest first) and stop at the first that
       // links, so a wider — and more expensive — search only runs when the smaller one finds nothing.
       // The maximum reach per scope is unchanged, so anything linkable before still links.
-      Set<StreetVertex> streetVertices = Set.of();
-      for (double radius : SearchPlan.forScope(scope).radiusStepsDegrees()) {
-        streetVertices = linkToStreetEdges(
-          vertex,
-          traverseModes,
-          direction,
-          scope,
-          radius,
-          tempEdges
-        );
-        if (!streetVertices.isEmpty()) {
-          break;
+      var requestedModes = traverseModes.getModes();
+      Set<StreetVertex> streetVertices;
+      if (requestedModes.size() <= 1) {
+        streetVertices = Set.of();
+        for (double radius : SearchPlan.forScope(scope).radiusStepsDegrees()) {
+          streetVertices = linkToStreetEdges(
+            vertex,
+            traverseModes,
+            direction,
+            scope,
+            radius,
+            tempEdges
+          );
+          if (!streetVertices.isEmpty()) {
+            break;
+          }
+        }
+      } else {
+        // [Hanoi Phase 3] Khi link đa phương thức (vd: WALK + MOTORBIKE), mở rộng bán kính độc
+        // lập theo từng mode để 1 mode khớp sớm ở 100m không bỏ đói mode còn lại có cạnh ở 100–1000m.
+        streetVertices = new LinkedHashSet<>();
+        List<TraverseMode> remainingModes = new ArrayList<>(requestedModes);
+        for (double radius : SearchPlan.forScope(scope).radiusStepsDegrees()) {
+          if (remainingModes.isEmpty()) {
+            break;
+          }
+          var nextRemaining = new ArrayList<TraverseMode>();
+          for (TraverseMode mode : remainingModes) {
+            Set<StreetVertex> foundForMode = linkToStreetEdges(
+              vertex,
+              new TraverseModeSet(mode),
+              direction,
+              scope,
+              radius,
+              tempEdges
+            );
+            if (foundForMode.isEmpty()) {
+              nextRemaining.add(mode);
+            } else {
+              streetVertices.addAll(foundForMode);
+            }
+          }
+          remainingModes = nextRemaining;
         }
       }
 

@@ -69,7 +69,8 @@ public class AccessEgressPreferencesTest {
         "CAR_RENTAL: (timePenalty: 20m + 2.0 t, costFactor: 1.5), " +
         "CAR_HAILING: (timePenalty: 20m + 2.0 t, costFactor: 1.5), " +
         "FLEXIBLE: (timePenalty: 10m + 1.3 t, costFactor: 1.3)}, " +
-        "maxDuration: DurationForStreetMode{default:5m}, " +
+        // [Hanoi Phase 3] Giá trị mặc định maxDuration bao gồm MOTORBIKE_TO_PARK:15m
+        "maxDuration: DurationForStreetMode{default:5m, MOTORBIKE_TO_PARK:15m}, " +
         "maxStopCount: MaxStopCountLimit{defaultLimit: 245, limitsForModes: {CAR=0}}" +
         "}",
       subject.toString()

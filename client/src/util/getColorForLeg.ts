@@ -5,6 +5,8 @@ const getColorForMode = function (mode: Mode) {
   if (mode === Mode.Foot) return '#191616';
   if (mode === Mode.Bicycle) return '#5076D9';
   if (mode === Mode.Scooter) return '#14b7ca';
+  // [Hanoi Phase 3] Màu cam nổi bật cho chặng xe máy trên bản đồ & thanh thời gian
+  if (mode === Mode.Motorbike) return '#E67E22';
   if (mode === Mode.Car) return '#7e7e7e';
   if (mode === Mode.Rail) return '#86BF8B';
   if (mode === Mode.Coach) return '#25642A';

@@ -48,6 +48,7 @@ class StreetEdgeReluctanceCalculator {
       case BICYCLE -> pref.bike().reluctance();
       case CAR -> pref.car().reluctance();
       case SCOOTER -> pref.scooter().reluctance();
+      case MOTORBIKE -> pref.motorbike().reluctance();
       default -> throw new IllegalArgumentException(
         "getReluctance(): Invalid mode " + traverseMode
       );

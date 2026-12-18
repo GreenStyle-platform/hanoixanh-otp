@@ -31,6 +31,7 @@ export function DirectModeSelect({
               ...tripQueryVariables,
               modes:
                 tripQueryVariables.modes?.accessMode ||
+                (tripQueryVariables.modes?.accessModes && tripQueryVariables.modes.accessModes.length > 0) ||
                 tripQueryVariables.modes?.egressMode ||
                 tripQueryVariables.modes?.transportModes
                   ? {

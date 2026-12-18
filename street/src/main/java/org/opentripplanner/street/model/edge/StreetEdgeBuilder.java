@@ -4,6 +4,7 @@ import static org.opentripplanner.street.model.edge.StreetEdge.BACK_FLAG_INDEX;
 import static org.opentripplanner.street.model.edge.StreetEdge.BICYCLE_NOTHRUTRAFFIC;
 import static org.opentripplanner.street.model.edge.StreetEdge.CLASS_LINK;
 import static org.opentripplanner.street.model.edge.StreetEdge.CROSSING_FLAG_INDEX;
+import static org.opentripplanner.street.model.edge.StreetEdge.MOTORBIKE_DISALLOWED_FLAG_INDEX;
 import static org.opentripplanner.street.model.edge.StreetEdge.MOTOR_VEHICLE_NOTHRUTRAFFIC;
 import static org.opentripplanner.street.model.edge.StreetEdge.NAME_IS_DERIVED_FLAG_INDEX;
 import static org.opentripplanner.street.model.edge.StreetEdge.ROUNDABOUT_FLAG_INDEX;
@@ -199,6 +200,15 @@ public class StreetEdgeBuilder<B extends StreetEdgeBuilder<B>> {
     return instance();
   }
 
+  /**
+   * [Hanoi Phase 3] Gắn cờ bit 12 đánh dấu cạnh đường cấm xe máy 2 bánh có động cơ
+   * (ví dụ cao tốc đô thị {@code motorroad=yes}, cầu vượt đi bộ, đường dạo bộ công viên).
+   */
+  public B withMotorbikeDisallowed(boolean motorbikeDisallowed) {
+    flags = BitSetUtils.set(flags, MOTORBIKE_DISALLOWED_FLAG_INDEX, motorbikeDisallowed);
+    return instance();
+  }
+
   public B withWheelchairAccessible(boolean wheelchairAccessible) {
     flags = BitSetUtils.set(flags, WHEELCHAIR_ACCESSIBLE_FLAG_INDEX, wheelchairAccessible);
     return instance();
@@ -241,7 +251,7 @@ public class StreetEdgeBuilder<B extends StreetEdgeBuilder<B>> {
     switch (noThruTrafficTraverseMode) {
       case WALK -> withWalkNoThruTraffic(true);
       case BICYCLE, SCOOTER -> withBicycleNoThruTraffic(true);
-      case CAR, FLEX -> withMotorVehicleNoThruTraffic(true);
+      case CAR, MOTORBIKE, FLEX -> withMotorVehicleNoThruTraffic(true);
     }
     return instance();
   }
@@ -260,6 +270,13 @@ public class StreetEdgeBuilder<B extends StreetEdgeBuilder<B>> {
    */
   public boolean transitOrFootbridgeStairs() {
     return BitSetUtils.get(flags, TRANSIT_OR_FOOTBRIDGE_STAIRS_FLAG_INDEX);
+  }
+
+  /**
+   * [Hanoi Phase 3] Trả về {@code true} nếu builder đang đánh dấu cạnh cấm xe máy.
+   */
+  public boolean motorbikeDisallowed() {
+    return BitSetUtils.get(flags, MOTORBIKE_DISALLOWED_FLAG_INDEX);
   }
 
   public B withFlags(short flags) {

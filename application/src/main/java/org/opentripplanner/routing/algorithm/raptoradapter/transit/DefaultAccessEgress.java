@@ -45,7 +45,11 @@ public class DefaultAccessEgress implements RoutingAccessEgress {
     this.stop = stop;
     this.durationInSeconds = durationInSeconds;
     this.generalizedCost = generalizedCost;
-    this.timePenalty = penalty.isZero() ? RaptorConstants.TIME_NOT_SET : penalty.timeInSeconds();
+    // [Hanoi Phase 3] Chỉ gán timePenalty khi phần thời gian của penalty > 0; nếu chỉ tiêm Cost
+    // VoT (time == ZERO) thì giữ TIME_NOT_SET để không kích hoạt vòng lặp AccessWithPenalty.
+    this.timePenalty = penalty.time().isZero()
+      ? RaptorConstants.TIME_NOT_SET
+      : penalty.timeInSeconds();
     this.penalty = penalty;
     this.finalState = Objects.requireNonNull(finalState);
   }

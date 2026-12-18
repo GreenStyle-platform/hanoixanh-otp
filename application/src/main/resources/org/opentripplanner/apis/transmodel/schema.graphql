@@ -815,7 +815,7 @@ type QueryType {
     "A list of legIds describing the trip pattern. At least one leg is required."
     legs: [ID!]!,
     "Maximum duration for access/egress for street searches per respective mode. Cannot be higher than default value. This is a performance optimisation parameter, avoid using it to limit the search. "
-    maxAccessEgressDurationForMode: [StreetModeDurationInput!] = [],
+    maxAccessEgressDurationForMode: [StreetModeDurationInput!] = [{streetMode : motorbike_park, duration : "PT15M"}],
     "The set of access/egress modes to be used for this search. The direct and transit modes are ignored"
     modes: Modes,
     "The destination location, if null the trip pattern will end with the last provided leg"
@@ -923,7 +923,7 @@ type QueryType {
     "The preferable language to use for text targeted the end user. Note! The data quality is limited, only stop and quay names are translates, and not in all places of the API."
     locale: Locale = no,
     "Maximum duration for access/egress for street searches per respective mode. Cannot be higher than default value. This is a performance optimisation parameter, avoid using it to limit the search. "
-    maxAccessEgressDurationForMode: [StreetModeDurationInput!] = [],
+    maxAccessEgressDurationForMode: [StreetModeDurationInput!] = [{streetMode : motorbike_park, duration : "PT15M"}],
     "Maximum duration for direct street searchers per respective mode. Cannot be higher than default value. This is a performance optimisation parameter, avoid using it to limit the search."
     maxDirectDurationForMode: [StreetModeDurationInput!] = [],
     "Maximum number of additional transfers compared to the best number of transfers allowed. Note! The best way to reduce the number of transfers is to set the `transferPenalty` parameter."
@@ -1858,6 +1858,7 @@ enum Mode {
   lift
   metro
   monorail
+  motorbike
   rail
   scooter
   snowAndIce
@@ -2062,6 +2063,8 @@ enum StreetMode {
   flexible
   "Walk only"
   foot
+  "Start on a motorbike, ride to a motorbike parking area, and walk the rest of the way. Direct mode and access mode only."
+  motorbike_park
   "Walk to a scooter rental point, ride a scooter to a scooter rental drop-off point, and walk the rest of the way. This can include scooter rental at fixed locations or free-floating services."
   scooter_rental
 }
@@ -2399,6 +2402,8 @@ input Location {
 input Modes {
   "The mode used to get from the origin to the access stops in the transit network (first-mile). If the element is not present or null,only transit that can be immediately boarded from the origin will be used."
   accessMode: StreetMode
+  "Optional list of street modes for Multi-Mode Access Union (e.g. [foot, motorbike_park]) evaluated in a single RAPTOR search. Overrides accessMode when non-empty."
+  accessModes: [StreetMode]
   "The mode used to get from the origin to the destination directly, without using the transit network. If the element is not present or null,direct travel without using transit will be disallowed."
   directMode: StreetMode
   "The mode used to get from the egress stops in the transit network tothe destination (last-mile). If the element is not present or null,only transit that can immediately arrive at the origin will be used."

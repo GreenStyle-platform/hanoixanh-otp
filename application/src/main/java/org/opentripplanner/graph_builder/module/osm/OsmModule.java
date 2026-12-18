@@ -59,6 +59,7 @@ import org.opentripplanner.street.model.edge.StreetEdgeBuilder;
 import org.opentripplanner.street.model.vertex.BarrierVertex;
 import org.opentripplanner.street.model.vertex.IntersectionVertex;
 import org.opentripplanner.street.model.vertex.Vertex;
+import org.opentripplanner.street.search.TraverseMode;
 import org.opentripplanner.utils.logging.ProgressTracker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -212,7 +213,16 @@ public class OsmModule implements GraphBuilderModule {
       params.elevatorRefTags()
     );
 
-    buildBasicGraph(osmdb, vertexGenerator, elevatorProcessor);
+    boolean hanoiTagMapping = isHanoiTagMapping();
+    List<HanoiFootbridgeConnectivityHealer.GroundCandidate> groundPedestrianCandidates =
+      new ArrayList<>();
+    buildBasicGraph(
+      osmdb,
+      vertexGenerator,
+      elevatorProcessor,
+      hanoiTagMapping,
+      groundPedestrianCandidates
+    );
     buildWalkableAreas(osmdb, vertexGenerator, !params.areaVisibility());
     buildBarrierEdges(vertexGenerator);
     validateBarriers();
@@ -245,6 +255,14 @@ public class OsmModule implements GraphBuilderModule {
     elevatorProcessor.buildElevatorEdges();
 
     TurnRestrictionUnifier.unifyTurnRestrictions(osmdb, issueStore, osmInfoGraphBuildRepository);
+
+    if (hanoiTagMapping) {
+      HanoiFootbridgeConnectivityHealer.healDanglingFootbridgeStairs(
+        graph,
+        groundPedestrianCandidates,
+        HanoiFootbridgeConnectivityHealer.DEFAULT_MAX_SNAP_DISTANCE_METERS
+      );
+    }
 
     params.edgeNamer().finalizeNames();
   }
@@ -330,7 +348,9 @@ public class OsmModule implements GraphBuilderModule {
   private void buildBasicGraph(
     OsmDatabase osmdb,
     VertexGenerator vertexGenerator,
-    ElevatorProcessor elevatorProcessor
+    ElevatorProcessor elevatorProcessor,
+    boolean hanoiTagMapping,
+    List<HanoiFootbridgeConnectivityHealer.GroundCandidate> groundPedestrianCandidates
   ) {
     /* build the street segment graph from OSM ways */
     long wayCount = osmdb.getWays().size();
@@ -340,6 +360,8 @@ public class OsmModule implements GraphBuilderModule {
       : new NoopInclinedEdgeLevelInfoProcessor();
 
     var wayPropertiesIndex = BidirectionalWayPropertiesIndex.of(osmdb.getWays());
+    Set<Long> transitOrFootbridgeStairWayIds =
+      HanoiFootbridgeConnectivityHealer.findTransitOrFootbridgeStairWayIds(osmdb.getWays());
 
     ProgressTracker progress = ProgressTracker.track("Build street graph", 5_000, wayCount);
     LOG.info(progress.startMessage());
@@ -498,6 +520,9 @@ public class OsmModule implements GraphBuilderModule {
             );
           }
         } else {
+          boolean transitOrFootbridgeStairs =
+            way.isTransitOrFootbridgeStairs() ||
+            transitOrFootbridgeStairWayIds.contains(way.getId());
           StreetEdgePair streets = getEdgesForStreet(
             fromVertex,
             toVertex,
@@ -505,7 +530,8 @@ public class OsmModule implements GraphBuilderModule {
             i,
             forwardPermission,
             backwardPermission,
-            lineString
+            lineString,
+            transitOrFootbridgeStairs
           );
 
           params.edgeNamer().recordEdges(way, streets, osmdb);
@@ -519,6 +545,17 @@ public class OsmModule implements GraphBuilderModule {
             wayData.backward(),
             way
           );
+
+          if (hanoiTagMapping && isGroundPedestrianSnapCandidate(way)) {
+            boolean dedicatedFootway = isDedicatedPedestrianWay(way);
+            for (var s : streets.asIterable()) {
+              if (s != null && s.canTraverse(TraverseMode.WALK)) {
+                groundPedestrianCandidates.add(
+                  new HanoiFootbridgeConnectivityHealer.GroundCandidate(s, dedicatedFootway)
+                );
+              }
+            }
+          }
 
           platformOptional.ifPresent(plat -> {
             for (var s : streets.asIterable()) {
@@ -651,7 +688,8 @@ public class OsmModule implements GraphBuilderModule {
     int index,
     StreetTraversalPermission forwardPermission,
     StreetTraversalPermission backwardPermission,
-    LineString geometry
+    LineString geometry,
+    boolean transitOrFootbridgeStairs
   ) {
     // No point in returning edges that can't be traversed by anyone.
     if (forwardPermission.allowsNothing() && backwardPermission.allowsNothing()) {
@@ -672,7 +710,8 @@ public class OsmModule implements GraphBuilderModule {
         length,
         forwardPermission,
         geometry,
-        FORWARD
+        FORWARD,
+        transitOrFootbridgeStairs
       );
     }
     if (backwardPermission.allowsAnything()) {
@@ -684,7 +723,8 @@ public class OsmModule implements GraphBuilderModule {
         length,
         backwardPermission,
         backGeometry,
-        BACKWARD
+        BACKWARD,
+        transitOrFootbridgeStairs
       );
     }
     if (street != null && backStreet != null) {
@@ -701,7 +741,8 @@ public class OsmModule implements GraphBuilderModule {
     double length,
     StreetTraversalPermission permissions,
     LineString geometry,
-    TraverseDirection direction
+    TraverseDirection direction,
+    boolean transitOrFootbridgeStairs
   ) {
     if (direction == DIRECTIONLESS) {
       throw new IllegalArgumentException(
@@ -738,11 +779,48 @@ public class OsmModule implements GraphBuilderModule {
       .withSlopeOverride(way.getOsmProvider().getWayPropertySet().getSlopeOverride(way))
       .withStairs(way.isStairs())
       // [Hanoi Phase 1] Truyền cờ nhận diện cầu thang cầu vượt / hầm đi bộ / nhà ga vào StreetEdge.
-      .withTransitOrFootbridgeStairs(way.isTransitOrFootbridgeStairs())
+      .withTransitOrFootbridgeStairs(transitOrFootbridgeStairs)
+      // [Hanoi Phase 3] Truyền cờ bit 12 đánh dấu cạnh cấm xe máy có động cơ.
+      .withMotorbikeDisallowed(way.isMotorbikeDisallowed())
       .withWheelchairAccessible(way.isWheelchairAccessible())
       .withBogusName(way.hasNoName());
 
     return seb.buildAndConnect();
+  }
+
+  private boolean isHanoiTagMapping() {
+    return providers
+      .stream()
+      .anyMatch(provider -> "HanoiMapper".equals(provider.getOsmTagMapper().getClass().getSimpleName())
+      );
+  }
+
+  private static boolean isGroundPedestrianSnapCandidate(OsmWay way) {
+    return (
+      !way.isSteps() &&
+      !way.isStairs() &&
+      !way.isTagTrue("bridge") &&
+      !way.isTag("bridge", "viaduct") &&
+      !way.isTagTrue("tunnel") &&
+      (!way.hasTag("layer") || way.isTag("layer", "0")) &&
+      !way.isTagTrue("motorroad") &&
+      !way.isTag("highway", "motorway") &&
+      !way.isTag("highway", "motorway_link") &&
+      !way.isTag("highway", "busway") &&
+      !way.isTag("foot", "no") &&
+      !way.isTag("access", "private")
+    );
+  }
+
+  private static boolean isDedicatedPedestrianWay(OsmWay way) {
+    return (
+      way.isTag("highway", "footway") ||
+      way.isTag("highway", "path") ||
+      way.isTag("highway", "pedestrian") ||
+      way.isTag("highway", "living_street") ||
+      way.isTag("footway", "sidewalk") ||
+      way.isTag("footway", "crossing")
+    );
   }
 
   private float getMaxCarSpeed() {

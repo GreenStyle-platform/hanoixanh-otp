@@ -26,6 +26,8 @@ public final class RoutingPreferences implements Serializable {
   private final BikePreferences bike;
   private final CarPreferences car;
   private final ScooterPreferences scooter;
+  /** [Hanoi Phase 3] Cấu hình định tuyến &amp; gửi xe riêng cho thực thể xe máy 2 bánh. */
+  private final MotorbikePreferences motorbike;
   private final SystemPreferences system;
   private final ItineraryFilterPreferences itineraryFilter;
   private final Locale locale;
@@ -39,6 +41,7 @@ public final class RoutingPreferences implements Serializable {
     this.bike = BikePreferences.DEFAULT;
     this.car = CarPreferences.DEFAULT;
     this.scooter = ScooterPreferences.DEFAULT;
+    this.motorbike = MotorbikePreferences.DEFAULT;
     this.system = SystemPreferences.DEFAULT;
     this.itineraryFilter = ItineraryFilterPreferences.DEFAULT;
     this.locale = DEFAULT_LOCALE;
@@ -53,6 +56,7 @@ public final class RoutingPreferences implements Serializable {
     this.bike = requireNonNull(builder.bike());
     this.car = requireNonNull(builder.car());
     this.scooter = requireNonNull(builder.scooter());
+    this.motorbike = requireNonNull(builder.motorbike());
     this.system = requireNonNull(builder.system());
     this.itineraryFilter = requireNonNull(builder.itineraryFilter());
     this.locale = requireNonNull(builder.locale());
@@ -101,11 +105,20 @@ public final class RoutingPreferences implements Serializable {
     return scooter;
   }
 
+  /** [Hanoi Phase 3] Trả về cấu hình ưu tiên riêng của thực thể xe máy 2 bánh. */
+  public MotorbikePreferences motorbike() {
+    return motorbike;
+  }
+
   /**
-   * Get parking preferences for the traverse mode. Note, only car and bike are supported.
+   * Get parking preferences for the traverse mode.
    */
   public VehicleParkingPreferences parking(TraverseMode mode) {
-    return mode == TraverseMode.CAR ? car.parking() : bike.parking();
+    return switch (mode) {
+      case CAR -> car.parking();
+      case MOTORBIKE -> motorbike.parking();
+      default -> bike.parking();
+    };
   }
 
   /**
@@ -163,6 +176,7 @@ public final class RoutingPreferences implements Serializable {
       Objects.equals(bike, that.bike) &&
       Objects.equals(car, that.car) &&
       Objects.equals(scooter, that.scooter) &&
+      Objects.equals(motorbike, that.motorbike) &&
       Objects.equals(system, that.system) &&
       Objects.equals(itineraryFilter, that.itineraryFilter) &&
       Objects.equals(locale, that.locale)
@@ -180,6 +194,7 @@ public final class RoutingPreferences implements Serializable {
       bike,
       car,
       scooter,
+      motorbike,
       system,
       itineraryFilter,
       locale
@@ -197,6 +212,7 @@ public final class RoutingPreferences implements Serializable {
       .addObj("bike", bike, DEFAULT.bike)
       .addObj("car", car, DEFAULT.car)
       .addObj("scooter", scooter, DEFAULT.scooter)
+      .addObj("motorbike", motorbike, DEFAULT.motorbike)
       .addObj("system", system, DEFAULT.system)
       .addObj("itineraryFilter", itineraryFilter, DEFAULT.itineraryFilter)
       .addObj("locale", locale, DEFAULT_LOCALE)

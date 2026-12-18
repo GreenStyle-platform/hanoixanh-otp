@@ -120,6 +120,9 @@ public class DirectStreetRouter {
       distanceLimit = durationLimit * maxCarSpeed;
     } else if (mode.includesBiking()) {
       distanceLimit = durationLimit * preferences.bike().speed();
+    } else if (mode.includesMotorbike()) {
+      // [Hanoi Phase 3] Dùng vận tốc tối đa xe máy Hà Nội (~8.9 m/s ≈ 32 km/h) làm giới hạn cự ly direct
+      distanceLimit = durationLimit * 8.9;
     } else if (mode.includesScooter()) {
       distanceLimit = durationLimit * preferences.scooter().speed();
     } else if (mode.includesWalking()) {

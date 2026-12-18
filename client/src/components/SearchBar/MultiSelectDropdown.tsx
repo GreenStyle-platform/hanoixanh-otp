@@ -11,9 +11,17 @@ type MultiSelectDropdownProps<T> = {
   options: MultiSelectDropdownOption<T>[];
   values: T[];
   onChange: (value: T[]) => void;
+  // [Hanoi Phase 3] Tiền tố id riêng để nhiều MultiSelectDropdown không bị trùng DOM id
+  idPrefix?: string;
 };
 
-const MultiSelectDropdown = <T = unknown,>({ label, options, values, onChange }: MultiSelectDropdownProps<T>) => {
+const MultiSelectDropdown = <T = unknown,>({
+  label,
+  options,
+  values,
+  onChange,
+  idPrefix = 'multiSelectDropdown',
+}: MultiSelectDropdownProps<T>) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -51,25 +59,25 @@ const MultiSelectDropdown = <T = unknown,>({ label, options, values, onChange }:
 
   return (
     <div className={`dropdown ${isOpen ? 'show' : ''}`} ref={dropdownRef}>
-      <Form.Label column="sm" htmlFor="multiSelectDropdown">
+      <Form.Label column="sm" htmlFor={idPrefix}>
         {label}
       </Form.Label>
       <Form.Control
         type="text"
-        id="multiSelectDropdown"
+        id={idPrefix}
         size="sm"
         className="input-medium"
         value={values.length > 0 ? values.join(', ') : 'Not selected'}
         onClick={toggleDropdown}
         onChange={() => {}}
       />
-      <div style={{ width: '20%' }} className={`dropdown-menu ${isOpen ? 'show' : ''}`}>
+      <div style={{ minWidth: '180px' }} className={`dropdown-menu ${isOpen ? 'show' : ''}`}>
         {options.map((option) => (
           <Form.Check
             style={{ marginLeft: '10%' }}
             key={`${option.id}`}
             type="checkbox"
-            id={`option_${option.id}`}
+            id={`${idPrefix}_option_${option.id}`}
             label={option.label}
             checked={values.includes(option.id)}
             onChange={handleOptionChange}
