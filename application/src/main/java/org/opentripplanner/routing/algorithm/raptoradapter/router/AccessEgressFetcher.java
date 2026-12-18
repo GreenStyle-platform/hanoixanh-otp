@@ -246,7 +246,11 @@ class AccessEgressFetcher {
       // Khử trùng lặp: nếu tập Union đã có WALK thì bỏ qua các đường thuần đi bộ
       // phát sinh từ nhánh thuê xe / gọi xe để không nạp trùng 2 đường WALK vào vòng 0.
       List<RoutingAccessEgress> modePaths = hasWalkBranch
-        ? entry.getValue().stream().filter(ae -> !ae.isWalkOnly()).toList()
+        ? entry
+            .getValue()
+            .stream()
+            .filter(ae -> !ae.isWalkOnly())
+            .toList()
         : entry.getValue();
 
       merged.addAll(

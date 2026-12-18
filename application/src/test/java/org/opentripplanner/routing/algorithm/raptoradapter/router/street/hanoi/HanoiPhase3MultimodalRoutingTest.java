@@ -18,7 +18,6 @@ import org.opentripplanner.core.model.i18n.NonLocalizedString;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.model.plan.Place;
 import org.opentripplanner.model.plan.VertexType;
-import org.opentripplanner.place.api.NearbyStop;
 import org.opentripplanner.place.nearbystopfinder.StreetNearbyStopFinder;
 import org.opentripplanner.raptor.api.model.RaptorAccessEgress;
 import org.opentripplanner.raptor.api.request.RaptorProfile;
@@ -266,10 +265,7 @@ class HanoiPhase3MultimodalRoutingTest extends GraphRoutingTest {
 
     // Kiểm chứng tách chi phí tiền mặt VND khỏi VehicleParkingEdge:
     // HanoiAccessEgressCostInjector đọc đúng motorbikeFeeVnd từ bãi đỗ đã đi qua (0đ vs 10.000đ).
-    RoutingAccessEgress freeParked = new DefaultAccessEgress(
-      99,
-      buildParkedMotorbikeState(0)
-    );
+    RoutingAccessEgress freeParked = new DefaultAccessEgress(99, buildParkedMotorbikeState(0));
     RoutingAccessEgress paid10kParked = new DefaultAccessEgress(
       99,
       buildParkedMotorbikeState(10_000)
@@ -377,9 +373,10 @@ class HanoiPhase3MultimodalRoutingTest extends GraphRoutingTest {
       .withFromVertex(v1)
       .withToVertex(v2)
       .withGeometry(
-        gf.createLineString(
-          new Coordinate[] { new Coordinate(105.815, 21.005), new Coordinate(105.830, 21.005) }
-        )
+        gf.createLineString(new Coordinate[] {
+          new Coordinate(105.815, 21.005),
+          new Coordinate(105.830, 21.005),
+        })
       )
       .withName("Truc HN")
       .withMeterLength(meters)

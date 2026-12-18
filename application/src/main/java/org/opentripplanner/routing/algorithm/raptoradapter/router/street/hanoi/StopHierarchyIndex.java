@@ -158,11 +158,7 @@ public class StopHierarchyIndex {
       tiers.put(stop.getId(), tier);
     }
 
-    return new StopHierarchyIndex(
-      tiers,
-      nearMotorbikePr,
-      !motorbikeParkingVertices.isEmpty()
-    );
+    return new StopHierarchyIndex(tiers, nearMotorbikePr, !motorbikeParkingVertices.isEmpty());
   }
 
   /** Trả về tầng của trạm theo {@code stopId}, mặc định {@code TIER_3_LOCAL_BUS}. */
@@ -246,12 +242,13 @@ public class StopHierarchyIndex {
         if (headway <= 0) {
           continue;
         }
-        int offset = fe.tripTimes().getScheduledDepartureTime(stopPos) -
+        int offset =
+          fe.tripTimes().getScheduledDepartureTime(stopPos) -
           fe.tripTimes().getScheduledDepartureTime(0);
         int windowStart = Math.max(PEAK_MORNING_START_SEC, fe.startTime() + offset);
         int windowEnd = Math.min(PEAK_MORNING_END_SEC, fe.endTime() + offset);
         if (windowEnd >= windowStart) {
-          count += ((windowEnd - windowStart) / headway) + 1;
+          count += (windowEnd - windowStart) / headway + 1;
         }
       }
     }

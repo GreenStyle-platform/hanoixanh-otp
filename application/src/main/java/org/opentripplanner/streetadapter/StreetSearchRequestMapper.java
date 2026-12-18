@@ -177,10 +177,7 @@ public class StreetSearchRequestMapper {
   }
 
   /** [Hanoi Phase 3] Ánh xạ cấu hình ưu tiên xe máy từ {@link MotorbikePreferences} sang {@link MotorbikeRequest}. */
-  private static void mapMotorbike(
-    MotorbikeRequest.Builder b,
-    MotorbikePreferences motorbike
-  ) {
+  private static void mapMotorbike(MotorbikeRequest.Builder b, MotorbikePreferences motorbike) {
     b.withReluctance(motorbike.reluctance())
       .withParking(b2 -> mapParking(b2, motorbike.parking()))
       .build();

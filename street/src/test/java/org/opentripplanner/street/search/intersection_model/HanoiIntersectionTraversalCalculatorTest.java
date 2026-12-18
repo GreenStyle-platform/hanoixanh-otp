@@ -46,10 +46,7 @@ public class HanoiIntersectionTraversalCalculatorTest {
       DrivingDirection.RIGHT
     );
     assertInstanceOf(HanoiIntersectionTraversalCalculator.class, created);
-    assertNotEquals(
-      new SimpleIntersectionTraversalCalculator(DrivingDirection.RIGHT),
-      created
-    );
+    assertNotEquals(new SimpleIntersectionTraversalCalculator(DrivingDirection.RIGHT), created);
     assertEquals(calculator, created);
   }
 
@@ -273,7 +270,7 @@ public class HanoiIntersectionTraversalCalculatorTest {
     );
     assertTrue(
       leftTurnAcrossTraffic >=
-      HanoiIntersectionTraversalCalculator.ACROSS_TRAFFIC_PRIMARY_PENALTY_SEC,
+        HanoiIntersectionTraversalCalculator.ACROSS_TRAFFIC_PRIMARY_PENALTY_SEC,
       "Left turn across primary traffic should be penalized >= 110s, got " + leftTurnAcrossTraffic
     );
   }
@@ -295,7 +292,9 @@ public class HanoiIntersectionTraversalCalculatorTest {
 
     StreetSearchRequest request = StreetSearchRequest.of()
       .withMode(StreetMode.WALK)
-      .withWalk(w -> w.withSpeed(1.3).withReluctance(2.0).withStairsReluctance(1.65).withStairsTimeFactor(3.0))
+      .withWalk(w ->
+        w.withSpeed(1.3).withReluctance(2.0).withStairsReluctance(1.65).withStairsTimeFactor(3.0)
+      )
       .build();
 
     State regularAfter = regularStairs.traverse(new State(v1, request))[0];
@@ -308,10 +307,10 @@ public class HanoiIntersectionTraversalCalculatorTest {
     assertTrue(
       footbridgeAfter.getWeight() < regularAfter.getWeight(),
       "Footbridge stairs weight (" +
-      footbridgeAfter.getWeight() +
-      ") should be lower than regular stairs (" +
-      regularAfter.getWeight() +
-      ")"
+        footbridgeAfter.getWeight() +
+        ") should be lower than regular stairs (" +
+        regularAfter.getWeight() +
+        ")"
     );
 
     // Footbridge total weight (2 flights ~70m + bridge deck) should remain below an unlit primary crossing penalty
@@ -323,10 +322,10 @@ public class HanoiIntersectionTraversalCalculatorTest {
     assertTrue(
       footbridgeTwoFlightsWeight < unlitPrimaryCrossingWeight,
       "Footbridge (" +
-      footbridgeTwoFlightsWeight +
-      ") should be cheaper than unlit primary crossing (" +
-      unlitPrimaryCrossingWeight +
-      ")"
+        footbridgeTwoFlightsWeight +
+        ") should be cheaper than unlit primary crossing (" +
+        unlitPrimaryCrossingWeight +
+        ")"
     );
   }
 
@@ -362,7 +361,7 @@ public class HanoiIntersectionTraversalCalculatorTest {
     assertTrue(
       sidewalkDuration < 1.0,
       "Straight footway sidewalk parallel to arterial should not be penalized, got " +
-      sidewalkDuration
+        sidewalkDuration
     );
 
     double transverseCrossingDuration = calculator.computeTraversalDuration(
@@ -375,9 +374,9 @@ public class HanoiIntersectionTraversalCalculatorTest {
     );
     assertTrue(
       transverseCrossingDuration >=
-      HanoiIntersectionTraversalCalculator.DIRECT_CROSSING_PRIMARY_PENALTY_SEC,
+        HanoiIntersectionTraversalCalculator.DIRECT_CROSSING_PRIMARY_PENALTY_SEC,
       "Perpendicular crossing across E-W primary at same vertex must still be penalized >= 165s, got " +
-      transverseCrossingDuration
+        transverseCrossingDuration
     );
   }
 
@@ -413,9 +412,10 @@ public class HanoiIntersectionTraversalCalculatorTest {
     StreetTraversalPermission permission,
     float carSpeed
   ) {
-    LineString geom = GeometryUtils.getGeometryFactory().createLineString(
-      new Coordinate[] { from.getCoordinate(), to.getCoordinate() }
-    );
+    LineString geom = GeometryUtils.getGeometryFactory().createLineString(new Coordinate[] {
+      from.getCoordinate(),
+      to.getCoordinate(),
+    });
     return new StreetEdgeBuilder<>()
       .withFromVertex(from)
       .withToVertex(to)

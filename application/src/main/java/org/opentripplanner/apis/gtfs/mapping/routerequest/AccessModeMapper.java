@@ -38,11 +38,7 @@ public class AccessModeMapper {
       // [Hanoi Phase 3] Ánh xạ ngược StreetMode.MOTORBIKE_TO_PARK sang API enum MOTORBIKE_PARKING
       case MOTORBIKE_TO_PARK -> GraphQLTypes.GraphQLPlanAccessMode.MOTORBIKE_PARKING;
       case SCOOTER_RENTAL -> GraphQLTypes.GraphQLPlanAccessMode.SCOOTER_RENTAL;
-      case
-        WALK,
-        CAR_HAILING,
-        CARPOOL,
-        NOT_SET -> GraphQLTypes.GraphQLPlanAccessMode.WALK;
+      case WALK, CAR_HAILING, CARPOOL, NOT_SET -> GraphQLTypes.GraphQLPlanAccessMode.WALK;
     };
   }
 }

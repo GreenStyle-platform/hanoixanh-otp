@@ -87,7 +87,8 @@ class StreetPreferencesTest {
         "elevator: ElevatorPreferences{boardSlack: 2m}, " +
         "intersectionTraversalModel: CONSTANT, " +
         "accessEgress: AccessEgressPreferences{" +
-        "maxDuration: DurationForStreetMode{default:5m}" +
+        // [Hanoi Phase 3] MOTORBIKE_TO_PARK keeps its 15m default unless explicitly overridden
+        "maxDuration: DurationForStreetMode{default:5m, MOTORBIKE_TO_PARK:15m}" +
         "}, " +
         "maxDirectDuration: DurationForStreetMode{default:10m}" +
         "}",

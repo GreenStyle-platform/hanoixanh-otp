@@ -791,7 +791,8 @@ public class OsmModule implements GraphBuilderModule {
   private boolean isHanoiTagMapping() {
     return providers
       .stream()
-      .anyMatch(provider -> "HanoiMapper".equals(provider.getOsmTagMapper().getClass().getSimpleName())
+      .anyMatch(provider ->
+        "HanoiMapper".equals(provider.getOsmTagMapper().getClass().getSimpleName())
       );
   }
 

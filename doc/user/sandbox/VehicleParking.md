@@ -61,7 +61,7 @@ This will end up in the API responses as the feed id of the parking lot.
 
 **Since version:** `2.2` ∙ **Type:** `enum` ∙ **Cardinality:** `Required`   
 **Path:** /updaters/[2]   
-**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm`
+**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm` | `hanoi-motorbike-parking`
 
 The source of the vehicle updates.
 
@@ -131,7 +131,7 @@ This will end up in the API responses as the feed id of the parking lot.
 
 **Since version:** `2.2` ∙ **Type:** `enum` ∙ **Cardinality:** `Required`   
 **Path:** /updaters/[3]   
-**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm`
+**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm` | `hanoi-motorbike-parking`
 
 The source of the vehicle updates.
 
@@ -216,7 +216,7 @@ This will end up in the API responses as the feed id of the parking lot.
 
 **Since version:** `2.2` ∙ **Type:** `enum` ∙ **Cardinality:** `Required`   
 **Path:** /updaters/[4]   
-**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm`
+**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm` | `hanoi-motorbike-parking`
 
 The source of the vehicle updates.
 
@@ -281,7 +281,7 @@ This will end up in the API responses as the feed id of the parking lot.
 
 **Since version:** `2.2` ∙ **Type:** `enum` ∙ **Cardinality:** `Required`   
 **Path:** /updaters/[13]   
-**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm`
+**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm` | `hanoi-motorbike-parking`
 
 The source of the vehicle updates.
 
@@ -348,7 +348,7 @@ This will end up in the API responses as the feed id of the parking lot.
 
 **Since version:** `2.2` ∙ **Type:** `enum` ∙ **Cardinality:** `Required`   
 **Path:** /updaters/[14]   
-**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm`
+**Enum values:** `park-api` | `bicycle-park-api` | `liipi` | `bikely` | `bikeep` | `siri-fm` | `hanoi-motorbike-parking`
 
 The source of the vehicle updates.
 

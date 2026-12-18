@@ -48,9 +48,7 @@ public class HanoiAccessEgressCostInjector {
   /**
    * Lập bảng {@code stopIndex -> c1 nhỏ nhất của đường đi bộ 0đ} làm mốc bảo vệ Pareto vòng 0.
    */
-  public static Map<Integer, Integer> indexMinWalkCostByStop(
-    List<RoutingAccessEgress> walkPaths
-  ) {
+  public static Map<Integer, Integer> indexMinWalkCostByStop(List<RoutingAccessEgress> walkPaths) {
     if (walkPaths.isEmpty()) {
       return Map.of();
     }
@@ -90,7 +88,7 @@ public class HanoiAccessEgressCostInjector {
       if (branchMode != StreetMode.WALK && !ae.isWalkOnly()) {
         Integer walkC1 = minWalkC1ByStop.get(ae.stop());
         if (walkC1 != null && candidateC1 <= walkC1) {
-          int deltaCentiSec = (walkC1 - candidateC1) + PARETO_TIE_BREAKER_CENTI_SEC;
+          int deltaCentiSec = walkC1 - candidateC1 + PARETO_TIE_BREAKER_CENTI_SEC;
           votCost = votCost.plus(Cost.costOfCentiSeconds(deltaCentiSec));
         }
       }

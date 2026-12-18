@@ -575,6 +575,7 @@ Ordered list of `StreetMode` values used as access modes. Each entry is paired w
  - `car-hailing` Using a car hailing app like Uber or Lyft to get to a train station or all the way to the destination.
    
    See [the sandbox documentation](sandbox/RideHailing.md) on how to configure it.
+ - `motorbike-to-park` Riding a personal motorbike to a motorbike park-and-ride lot near a Metro or transit hub, then walking to the station.
  - `carpool` Carpool or rideshare with other passengers going in the same direction.
    
    This is the request mode for enabling carpooling in street route searches.
@@ -624,6 +625,7 @@ Ordered list of `StreetMode` values used as egress modes. Each entry is paired w
  - `car-hailing` Using a car hailing app like Uber or Lyft to get to a train station or all the way to the destination.
    
    See [the sandbox documentation](sandbox/RideHailing.md) on how to configure it.
+ - `motorbike-to-park` Riding a personal motorbike to a motorbike park-and-ride lot near a Metro or transit hub, then walking to the station.
  - `carpool` Carpool or rideshare with other passengers going in the same direction.
    
    This is the request mode for enabling carpooling in street route searches.

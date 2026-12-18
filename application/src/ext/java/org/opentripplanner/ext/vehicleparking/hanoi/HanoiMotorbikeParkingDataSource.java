@@ -161,7 +161,8 @@ public class HanoiMotorbikeParkingDataSource implements DataSource<VehicleParkin
       }
     }
     try (
-      InputStream is = HanoiMotorbikeParkingDataSource.class.getClassLoader()
+      InputStream is = HanoiMotorbikeParkingDataSource.class
+        .getClassLoader()
         .getResourceAsStream(DEFAULT_RESOURCE_PATH)
     ) {
       if (is == null) {

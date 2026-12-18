@@ -217,9 +217,19 @@ public class HanoiMapperTest {
 
     // Ngõ hẹp, đường dân sinh, đường trục chính và Cầu Long Biên (motorcycle=yes) -> cho xe máy.
     assertFalse(
-      OsmWay.of().withTag("highway", "service").withTag("service", "alley").build().isMotorbikeDisallowed()
+      OsmWay.of()
+        .withTag("highway", "service")
+        .withTag("service", "alley")
+        .build()
+        .isMotorbikeDisallowed()
     );
-    assertFalse(OsmWay.of().withTag("highway", "primary").withTag("bicycle", "no").build().isMotorbikeDisallowed());
+    assertFalse(
+      OsmWay.of()
+        .withTag("highway", "primary")
+        .withTag("bicycle", "no")
+        .build()
+        .isMotorbikeDisallowed()
+    );
     assertFalse(
       OsmWay.of()
         .withTag("highway", "secondary")

@@ -83,10 +83,7 @@ class HanoiMapper extends OsmTagMapper {
 
     // Nếu đường primary thiếu vỉa hè tường minh (sidewalk=no), nhân thêm 1.25 (2.8 * 1.25 = 3.5).
     props.setMixinProperties(
-      new LogicalOrSpecifier(
-        "highway=primary;sidewalk=no",
-        "highway=primary_link;sidewalk=no"
-      ),
+      new LogicalOrSpecifier("highway=primary;sidewalk=no", "highway=primary_link;sidewalk=no"),
       ofWalkSafety(1.25)
     );
 

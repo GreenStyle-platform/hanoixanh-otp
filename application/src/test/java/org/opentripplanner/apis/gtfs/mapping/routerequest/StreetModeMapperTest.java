@@ -133,7 +133,9 @@ class StreetModeMapperTest {
     );
     assertEquals(
       StreetMode.MOTORBIKE_TO_PARK,
-      StreetModeMapper.getStreetModeForRouting(List.of(StreetMode.WALK, StreetMode.MOTORBIKE_TO_PARK))
+      StreetModeMapper.getStreetModeForRouting(
+        List.of(StreetMode.WALK, StreetMode.MOTORBIKE_TO_PARK)
+      )
     );
   }
 }

@@ -49,9 +49,10 @@ class HanoiMotorbikeTraversalTest {
   void motorbikeTraversesAlleyAndCarFlyoverButBlockedByBit12() {
     StreetVertex v1 = StreetModelFactory.intersectionVertex("v1", 105.820, 21.020);
     StreetVertex v2 = StreetModelFactory.intersectionVertex("v2", 105.822, 21.020);
-    LineString geom = GF.createLineString(
-      new Coordinate[] { new Coordinate(105.820, 21.020), new Coordinate(105.822, 21.020) }
-    );
+    LineString geom = GF.createLineString(new Coordinate[] {
+      new Coordinate(105.820, 21.020),
+      new Coordinate(105.822, 21.020),
+    });
 
     // Ngõ hẹp Hà Nội: chỉ PEDESTRIAN_AND_BICYCLE, bit 12 = false -> xe máy đi qua được.
     StreetEdge alley = new StreetEdgeBuilder<>()
@@ -140,9 +141,10 @@ class HanoiMotorbikeTraversalTest {
   void motorbikeSpeedAndSlopeIndependence() {
     StreetVertex v1 = StreetModelFactory.intersectionVertex("v1", 105.810, 21.010);
     StreetVertex v2 = StreetModelFactory.intersectionVertex("v2", 105.815, 21.010);
-    LineString geom = GF.createLineString(
-      new Coordinate[] { new Coordinate(105.810, 21.010), new Coordinate(105.815, 21.010) }
-    );
+    LineString geom = GF.createLineString(new Coordinate[] {
+      new Coordinate(105.810, 21.010),
+      new Coordinate(105.815, 21.010),
+    });
 
     // Trục chính (carSpeed = 7.8 m/s ~28 km/h) có độ dốc cầu vượt 8% (8m trên 100m).
     var arterialBuilder = new StreetEdgeBuilder<>()
@@ -258,7 +260,9 @@ class HanoiMotorbikeTraversalTest {
 
     // Xe đạp (BIKE_TO_PARK) không thể gửi vào bãi thuần xe máy.
     var bikeReq = StreetSearchRequest.of().withMode(StreetMode.BIKE_TO_PARK).build();
-    State sBikeAtMbLot = State.getInitialStates(Set.of(mbEntranceVertex), bikeReq).iterator().next();
+    State sBikeAtMbLot = State.getInitialStates(Set.of(mbEntranceVertex), bikeReq)
+      .iterator()
+      .next();
     assertTrue(State.isEmpty(mbEdge.traverse(sBikeAtMbLot)));
 
     // Nếu hết chỗ xe máy (availability.motorbikeSpaces = 0) -> MOTORBIKE_TO_PARK cũng bị từ chối.

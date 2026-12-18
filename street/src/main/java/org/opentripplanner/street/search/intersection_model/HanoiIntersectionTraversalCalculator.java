@@ -88,12 +88,13 @@ public class HanoiIntersectionTraversalCalculator extends SimpleIntersectionTrav
     // Chỉ phạt nếu có ít nhất một trục đại lộ cắt ngang (>= 35 độ) hướng di chuyển;
     // nếu đi dọc vỉa hè (footway -> footway) song song trục đại lộ thì giữ nguyên baseDuration.
     if (!fromArterial && !toArterial) {
-      float transverseSpeed = Math.abs(turnAngle) < STRAIGHT_CONTINUATION_MAX_ANGLE_DEG
-        ? findMaxTransverseArterialSpeed(v, from.getOutAngle())
-        : Math.max(
-            findMaxTransverseArterialSpeed(v, from.getOutAngle()),
-            findMaxTransverseArterialSpeed(v, to.getInAngle())
-          );
+      float transverseSpeed =
+        Math.abs(turnAngle) < STRAIGHT_CONTINUATION_MAX_ANGLE_DEG
+          ? findMaxTransverseArterialSpeed(v, from.getOutAngle())
+          : Math.max(
+              findMaxTransverseArterialSpeed(v, from.getOutAngle()),
+              findMaxTransverseArterialSpeed(v, to.getInAngle())
+            );
       if (transverseSpeed >= ARTERIAL_SECONDARY_SPEED_MPS) {
         return baseDuration + directCrossingPenalty(transverseSpeed);
       }

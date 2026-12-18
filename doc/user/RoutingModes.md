@@ -80,6 +80,11 @@ _Prerequisite:_ Park-and-ride areas near the stations need to be present in the 
 
 Encompasses all types of on-demand and flexible transportation for example GTFS Flex or NeTEx Flexible Stop Places.
 
+<h4 id="MOTORBIKE_TO_PARK">MOTORBIKE_TO_PARK</h4>
+
+Riding a personal motorbike to a motorbike park-and-ride lot near a Metro or transit hub, then walking to the station.
+
+
 <h4 id="SCOOTER_RENTAL">SCOOTER_RENTAL</h4>
 
 Walking to a scooter rental point, riding a scooter to a scooter rental drop-off point, and walking the rest of the way.

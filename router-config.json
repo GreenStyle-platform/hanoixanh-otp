@@ -1,23 +1,6 @@
 {
   "routingDefaults" : {
-    "streetRoutingTimeout": "60s",
-    "bicycle" : {
-      "speed" : 5,
-      "reluctance" : 2.0,
-      "optimization" : "safe-streets",
-      "rental" : {
-        "pickupTime" : "1m",
-        "pickupCost" : 120,
-        "dropOffTime" : "30s",
-        "dropOffCost" : 30,
-        "useAvailabilityInformation" : true
-      }
-    },
-    "accessEgress" : {
-      "maxDurationForMode" : {
-        "BIKE_RENTAL" : "20m"
-      }
-    }
+    "streetRoutingTimeout": "60s"
   },
   "updaters" : [
     {

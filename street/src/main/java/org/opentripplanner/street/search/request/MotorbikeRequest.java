@@ -32,10 +32,7 @@ public final class MotorbikeRequest {
 
   private MotorbikeRequest() {
     this.reluctance = 1.5;
-    this.parking = ParkingRequest.of()
-      .withTime(DEFAULT_PARKING_TIME)
-      .withCost(Cost.ZERO)
-      .build();
+    this.parking = ParkingRequest.of().withTime(DEFAULT_PARKING_TIME).withCost(Cost.ZERO).build();
   }
 
   private MotorbikeRequest(Builder builder) {

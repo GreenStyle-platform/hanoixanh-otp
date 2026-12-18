@@ -89,6 +89,7 @@ nav:
         - Default: 'osm/OsmTag.md'
         - Finland: 'osm/Finland.md'
         - Germany: 'osm/Germany.md'
+        - Hanoi: 'osm/Hanoi.md'
         - Norway: 'osm/Norway.md'
         - UK: 'osm/UK.md'
     - Router: 'RouterConfiguration.md'

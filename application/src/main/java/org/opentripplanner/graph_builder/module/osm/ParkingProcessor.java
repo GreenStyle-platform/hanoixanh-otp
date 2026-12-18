@@ -334,8 +334,8 @@ class ParkingProcessor {
     }
 
     var bicyclePlaces = isPureMotorbikeParking
-      ? (entity.isTagTrue("bicycle") || bicycleCapacity.orElse(0) > 0)
-      : (!isCarParkAndRide || bicycleCapacity.orElse(0) > 0);
+      ? entity.isTagTrue("bicycle") || bicycleCapacity.orElse(0) > 0
+      : !isCarParkAndRide || bicycleCapacity.orElse(0) > 0;
     var motorbikePlaces = isMotorbikeParking;
     var carPlaces =
       (isCarParkAndRide && wheelchairAccessibleCarCapacity.isEmpty() && carCapacity.isEmpty()) ||

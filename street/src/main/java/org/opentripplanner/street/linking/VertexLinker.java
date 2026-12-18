@@ -228,26 +228,46 @@ public class VertexLinker {
       } else {
         // [Hanoi Phase 3] Khi link đa phương thức (vd: WALK + MOTORBIKE), mở rộng bán kính độc
         // lập theo từng mode để 1 mode khớp sớm ở 100m không bỏ đói mode còn lại có cạnh ở 100–1000m.
+        // All modes that find edges at the same radius are linked in ONE pass, so an edge
+        // traversable by several modes is split only once (not once per mode).
         streetVertices = new LinkedHashSet<>();
         List<TraverseMode> remainingModes = new ArrayList<>(requestedModes);
+        final double xscale = getXscale(vertex);
         for (double radius : SearchPlan.forScope(scope).radiusStepsDegrees()) {
           if (remainingModes.isEmpty()) {
             break;
           }
-          var nextRemaining = new ArrayList<TraverseMode>();
+          var candidates = findCandidateEdges(
+            vertex,
+            new TraverseModeSet(remainingModes),
+            scope,
+            radius,
+            xscale
+          );
+          List<TraverseMode> modesFound = new ArrayList<>();
+          List<TraverseMode> nextRemaining = new ArrayList<>();
           for (TraverseMode mode : remainingModes) {
-            Set<StreetVertex> foundForMode = linkToStreetEdges(
+            var modeSet = new TraverseModeSet(mode);
+            if (candidates.stream().anyMatch(ce -> ce.item.canTraverse(modeSet))) {
+              modesFound.add(mode);
+            } else {
+              nextRemaining.add(mode);
+            }
+          }
+          if (!modesFound.isEmpty()) {
+            Set<StreetVertex> found = linkToCandidateEdges(
               vertex,
-              new TraverseModeSet(mode),
+              new TraverseModeSet(modesFound),
               direction,
               scope,
-              radius,
-              tempEdges
+              tempEdges,
+              candidates,
+              xscale
             );
-            if (foundForMode.isEmpty()) {
-              nextRemaining.add(mode);
+            if (found.isEmpty()) {
+              nextRemaining.addAll(modesFound);
             } else {
-              streetVertices.addAll(foundForMode);
+              streetVertices.addAll(found);
             }
           }
           remainingModes = nextRemaining;
@@ -306,10 +326,31 @@ public class VertexLinker {
     double radiusDeg,
     @Nullable DisposableEdgeCollection tempEdges
   ) {
-    Envelope env = new Envelope(vertex.getCoordinate());
-
     // Perform a simple local equirectangular projection, so distances are expressed in degrees latitude.
     final double xscale = getXscale(vertex);
+    return linkToCandidateEdges(
+      vertex,
+      traverseModes,
+      direction,
+      scope,
+      tempEdges,
+      findCandidateEdges(vertex, traverseModes, scope, radiusDeg, xscale),
+      xscale
+    );
+  }
+
+  /**
+   * Find the street edges within {@code radiusDeg} of the vertex that are traversable by at least
+   * one of the given modes, with their squared distance to the vertex. Does not modify the graph.
+   */
+  private List<DistanceTo<StreetEdge>> findCandidateEdges(
+    Vertex vertex,
+    TraverseModeSet traverseModes,
+    Scope scope,
+    double radiusDeg,
+    double xscale
+  ) {
+    Envelope env = new Envelope(vertex.getCoordinate());
 
     // Expand more in the longitude direction than the latitude direction to account for converging meridians.
     env.expandBy(radiusDeg / xscale, radiusDeg);
@@ -320,8 +361,8 @@ public class VertexLinker {
     // radius.
     // Distances are squared (see squaredDistance), so compare against the squared radius.
     final double radiusDegSq = radiusDeg * radiusDeg;
-    var candidateEdges = graph.findEdges(env, scope);
-    List<DistanceTo<StreetEdge>> candidateDistanceToEdges = candidateEdges
+    return graph
+      .findEdges(env, scope)
       .stream()
       .filter(StreetEdge.class::isInstance)
       .map(StreetEdge.class::cast)
@@ -329,16 +370,6 @@ public class VertexLinker {
       .map(e -> new DistanceTo<>(e, squaredDistance(vertex, e, xscale)))
       .filter(ead -> ead.squaredDistanceDegreesLat < radiusDegSq)
       .toList();
-
-    return linkToCandidateEdges(
-      vertex,
-      traverseModes,
-      direction,
-      scope,
-      tempEdges,
-      candidateDistanceToEdges,
-      xscale
-    );
   }
 
   private static double getXscale(Vertex vertex) {

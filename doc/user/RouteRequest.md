@@ -252,7 +252,7 @@ The driving direction to use in the intersection traversal calculation
 
 **Since version:** `2.2` ∙ **Type:** `enum` ∙ **Cardinality:** `Optional` ∙ **Default value:** `"simple"`   
 **Path:** /routingDefaults   
-**Enum values:** `simple` | `constant`
+**Enum values:** `simple` | `constant` | `hanoi`
 
 The model that computes the costs of turns.
 
@@ -416,7 +416,7 @@ Safety limit to prevent access to and egress from too many stops.
 
 **Since version:** `2.1` ∙ **Type:** `enum map of duration` ∙ **Cardinality:** `Optional`   
 **Path:** /routingDefaults/accessEgress   
-**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `carpool` | `flexible`
+**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `motorbike-to-park` | `carpool` | `flexible`
 
 Limit access/egress per street mode.
 
@@ -428,7 +428,7 @@ done because some street modes searches are much more resource intensive than ot
 
 **Since version:** `2.7` ∙ **Type:** `enum map of integer` ∙ **Cardinality:** `Optional`   
 **Path:** /routingDefaults/accessEgress   
-**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `carpool` | `flexible`
+**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `motorbike-to-park` | `carpool` | `flexible`
 
 Maximal number of stops collected in access/egress routing for the given mode
 
@@ -440,7 +440,7 @@ Mode-specific version of `maxStopCount`.
 
 **Since version:** `2.4` ∙ **Type:** `enum map of object` ∙ **Cardinality:** `Optional`   
 **Path:** /routingDefaults/accessEgress   
-**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `carpool` | `flexible`
+**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `motorbike-to-park` | `carpool` | `flexible`
 
 Penalty for access/egress by street mode.
 
@@ -1002,7 +1002,7 @@ The unit is cost unit per second of time difference.
 
 **Since version:** `2.2` ∙ **Type:** `enum map of duration` ∙ **Cardinality:** `Optional`   
 **Path:** /routingDefaults   
-**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `carpool` | `flexible`
+**Enum keys:** `not-set` | `walk` | `bike` | `bike-to-park` | `bike-rental` | `scooter-rental` | `car` | `car-to-park` | `car-pickup` | `car-rental` | `car-hailing` | `motorbike-to-park` | `carpool` | `flexible`
 
 Limit direct route duration per street mode.
 

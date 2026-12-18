@@ -260,7 +260,10 @@ final class HanoiFootbridgeConnectivityHealer {
           }
 
           Coordinate projection = projectOntoEdge(edge.getGeometry(), targetCoord, xScale);
-          double distMeters = SphericalDistanceLibrary.distance(endpoint.getCoordinate(), projection);
+          double distMeters = SphericalDistanceLibrary.distance(
+            endpoint.getCoordinate(),
+            projection
+          );
           if (distMeters > maxSnapDistanceMeters) {
             continue;
           }
@@ -293,14 +296,14 @@ final class HanoiFootbridgeConnectivityHealer {
 
     if (
       SphericalDistanceLibrary.distance(projection, bestEdge.getFromVertex().getCoordinate()) <
-      ENDPOINT_SNAP_TOLERANCE_METERS &&
+        ENDPOINT_SNAP_TOLERANCE_METERS &&
       bestEdge.getFromVertex() instanceof StreetVertex fromStreetVertex
     ) {
       return fromStreetVertex;
     }
     if (
       SphericalDistanceLibrary.distance(projection, bestEdge.getToVertex().getCoordinate()) <
-      ENDPOINT_SNAP_TOLERANCE_METERS &&
+        ENDPOINT_SNAP_TOLERANCE_METERS &&
       bestEdge.getToVertex() instanceof StreetVertex toStreetVertex
     ) {
       return toStreetVertex;
@@ -444,7 +447,7 @@ final class HanoiFootbridgeConnectivityHealer {
   }
 
   private static long cellKey(int cx, int cy) {
-    return (((long) cx) << 32) ^ (cy & 0xffffffffL);
+    return ((long) cx << 32) ^ (cy & 0xffffffffL);
   }
 
   private static void addAllNodes(TLongHashSet target, OsmWay way) {
