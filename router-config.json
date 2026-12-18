@@ -1,0 +1,50 @@
+{
+  "routingDefaults" : {
+    "streetRoutingTimeout": "60s",
+    "bicycle" : {
+      "speed" : 5,
+      "reluctance" : 2.0,
+      "optimization" : "safe-streets",
+      "rental" : {
+        "pickupTime" : "1m",
+        "pickupCost" : 120,
+        "dropOffTime" : "30s",
+        "dropOffCost" : 30,
+        "useAvailabilityInformation" : true
+      }
+    },
+    "accessEgress" : {
+      "maxDurationForMode" : {
+        "BIKE_RENTAL" : "20m"
+      }
+    }
+  },
+  "updaters" : [
+    {
+      "type" : "mqtt-gtfs-rt-updater",
+      "url" : "tcp://user1:123@103.20.97.202:1883",
+      "topic" : "hapigo/gtfs-rt/bus/trip-updates",
+      "feedId" : "1",
+      "qos" : 1
+    },
+    {
+      "type" : "mqtt-gtfs-rt-updater",
+      "url" : "tcp://user1:123@103.20.97.202:1883",
+      "topic" : "hapigo/gtfs-rt/metro/trip-updates",
+      "feedId" : "2",
+      "qos" : 1
+    },
+    {
+      "type" : "vehicle-rental",
+      "sourceType" : "gbfs",
+      "url" : "http://103.20.97.202:8082/api/v1/gbfs/gbfs.json",
+      "network" : "hanoi-bike-share",
+      "frequency" : "1m",
+      "startupRetryPeriod" : "5m",
+      "rentalPickupTypes" : ["station"],
+      "geofencing" : {
+        "enabled" : false
+      }
+    }
+  ]
+}
