@@ -60,7 +60,7 @@
     {
       "type": "Feature",
       "properties": { "id": "pr_yen_nghia", "name": "Bai gui xe may Ga & Ben xe Yen Nghia", "capacity": 450, "feeVnd": 5000, "hub": "Metro 2A / Hub" },
-      "geometry": { "type": "Point", "coordinates": [105.7478, 20.9519] }
+      "geometry": { "type": "Point", "coordinates": [105.74815849679044, 20.949614514119663] }
     },
     {
       "type": "Feature",
